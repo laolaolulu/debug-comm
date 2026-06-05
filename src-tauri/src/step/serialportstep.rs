@@ -155,7 +155,7 @@ impl SerialPortStep {
 
 impl BaseStep for SerialPortStep {
     /// 接收上级下发消息并写入串口。
-    fn read_up(&self, step_msg: StepMsg<Value>) {
+    fn read_up(&self, step_msg: &StepMsg<Value>) {
         let payload = match value_to_bytes(&step_msg.msg) {
             Ok(payload) => payload,
             Err(err) => {
@@ -179,8 +179,7 @@ impl StepManifestProvider for SerialPortStep {
     fn manifest() -> StepManifest {
         let mut port_options = Map::new();
         for port in available_ports().unwrap_or_default() {
-            let port_name = port.port_name;
-            port_options.insert(port_name.clone(), serde_json::json!({ "text": port_name }));
+            port_options.insert(port.port_name.clone(), serde_json::json!({ "text": &port.port_name }));
         }
         let default_port = port_options
             .keys()
@@ -203,7 +202,7 @@ impl StepManifestProvider for SerialPortStep {
                         "title": "校验位",
                         "dataIndex": "parity",
                         "valueType": "select",
-                        "initialValue": "none".to_string(),
+                        "initialValue": "none",
                         "valueEnum": {
                             "none": { "text": "None" },
                             "odd": { "text": "Odd" },
@@ -214,7 +213,7 @@ impl StepManifestProvider for SerialPortStep {
                         "title": "控制流",
                         "dataIndex": "flow_control",
                         "valueType": "select",
-                        "initialValue": "none".to_string(),
+                        "initialValue": "none",
                         "valueEnum": {
                             "none": { "text": "None" },
                             "software": { "text": "Software" },

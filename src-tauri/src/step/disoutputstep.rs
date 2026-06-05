@@ -23,7 +23,7 @@ impl DisOutputStep {
 
 impl BaseStep for DisOutputStep {
     /// 接收下级上行消息并推送到前端。
-    fn read_down(&self, step_msg: StepMsg<Value>) {
+    fn read_down(&self, step_msg: &StepMsg<Value>) {
         let Some(app) = self.context.app() else {
             return;
         };
@@ -33,8 +33,8 @@ impl BaseStep for DisOutputStep {
         let payload = WorkflowStepMessagePayload {
             taskId: workflow.workflow.id.clone(),
             stepId: self.context.node.id.clone(),
-            stepBy: step_msg.step_id,
-            msg: step_msg.msg,
+            stepBy: step_msg.step_id.clone(),
+            msg: step_msg.msg.clone(),
             time: current_time_millis(),
         };
         let _ = app.emit("workflow-step-message", payload);

@@ -67,7 +67,7 @@ impl BaseStepContext {
         T: Serialize,
     {
         self.workflow()?
-            .publish(self.node.id.clone(), MsgType::Down, msg)
+            .publish(&self.node.id, MsgType::Down, msg)
     }
 
     /// 向上级步骤发布消息。
@@ -76,17 +76,17 @@ impl BaseStepContext {
         T: Serialize,
     {
         self.workflow()?
-            .publish(self.node.id.clone(), MsgType::Up, msg)
+            .publish(&self.node.id, MsgType::Up, msg)
     }
 }
 
 /// 所有步骤的公共消息能力。
 pub trait BaseStep: Send + Sync {
     /// 上级消息下发到当前步骤时触发。
-    fn read_up(&self, _step_msg: StepMsg<Value>) {}
+    fn read_up(&self, _step_msg: &StepMsg<Value>) {}
 
     /// 下级消息上行到当前步骤时触发。
-    fn read_down(&self, _step_msg: StepMsg<Value>) {}
+    fn read_down(&self, _step_msg: &StepMsg<Value>) {}
 }
 
 /// 步骤元数据提供者。

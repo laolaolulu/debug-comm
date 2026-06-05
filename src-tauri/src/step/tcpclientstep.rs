@@ -133,7 +133,7 @@ impl TcpClientStep {
 
 impl BaseStep for TcpClientStep {
     /// 接收上级下发消息并写入 TCP 连接。
-    fn read_up(&self, step_msg: StepMsg<Value>) {
+    fn read_up(&self, step_msg: &StepMsg<Value>) {
         let payload = match value_to_bytes(&step_msg.msg) {
             Ok(payload) => payload,
             Err(err) => {

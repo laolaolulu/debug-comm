@@ -170,7 +170,7 @@ impl Workflow {
     /// 将步骤消息按方向转发给相邻步骤。
     pub fn publish<T>(
         &self,
-        step_id: impl Into<String>,
+        step_id: &str,
         action: MsgType,
         msg: T,
     ) -> Result<usize, String>
@@ -178,7 +178,7 @@ impl Workflow {
         T: Serialize,
     {
         let step_msg = StepMsg {
-            step_id: step_id.into(),
+            step_id: step_id.to_owned(),
             action,
             msg: serde_json::to_value(msg).map_err(|err| err.to_string())?,
         };
@@ -188,8 +188,8 @@ impl Workflow {
 
         for target in targets {
             match step_msg.action {
-                MsgType::Down => target.read_up(step_msg.clone()),
-                MsgType::Up => target.read_down(step_msg.clone()),
+                MsgType::Down => target.read_up(&step_msg),
+                MsgType::Up => target.read_down(&step_msg),
             }
         }
 
@@ -263,62 +263,58 @@ impl Workflow {
 
     /// 按 edges 拓扑顺序排列节点，异常残留节点按原顺序补齐。
     fn sort_node_indices(&self) -> Vec<usize> {
-        let mut nodes_by_id = self
+        let node_count = self.workflow.nodes.len();
+        // node id -> index 的查找表（借用 id，不 clone）
+        let id_to_index: HashMap<&str, usize> = self
             .workflow
             .nodes
             .iter()
             .enumerate()
-            .map(|(index, node)| (node.id.clone(), index))
-            .collect::<HashMap<_, _>>();
-        let mut indegree = nodes_by_id
-            .keys()
-            .cloned()
-            .map(|id| (id, 0_usize))
-            .collect::<HashMap<_, _>>();
-        let mut graph = HashMap::<String, Vec<String>>::new();
+            .map(|(index, node)| (node.id.as_str(), index))
+            .collect();
+
+        let mut indegree = vec![0_usize; node_count];
+        let mut graph: Vec<Vec<usize>> = vec![Vec::new(); node_count];
 
         for edge in self.workflow.edges.iter() {
-            if nodes_by_id.contains_key(&edge.source) && nodes_by_id.contains_key(&edge.target) {
-                graph
-                    .entry(edge.source.clone())
-                    .or_default()
-                    .push(edge.target.clone());
-                if let Some(value) = indegree.get_mut(&edge.target) {
-                    *value += 1;
+            if let (Some(&src), Some(&dst)) =
+                (id_to_index.get(edge.source.as_str()), id_to_index.get(edge.target.as_str()))
+            {
+                graph[src].push(dst);
+                indegree[dst] += 1;
+            }
+        }
+
+        let mut queue: VecDeque<usize> = (0..node_count)
+            .filter(|&i| indegree[i] == 0)
+            .collect();
+        // 保证稳定性：排序初始零入度节点
+        let mut initial: Vec<usize> = queue.drain(..).collect();
+        initial.sort();
+        queue.extend(initial);
+
+        let mut sorted = Vec::with_capacity(node_count);
+        let mut visited = vec![false; node_count];
+
+        while let Some(node_index) = queue.pop_front() {
+            if visited[node_index] {
+                continue;
+            }
+            visited[node_index] = true;
+            sorted.push(node_index);
+
+            for &target in &graph[node_index] {
+                indegree[target] -= 1;
+                if indegree[target] == 0 {
+                    queue.push_back(target);
                 }
             }
         }
 
-        let mut zero_indegree = indegree
-            .iter()
-            .filter(|(_, degree)| **degree == 0)
-            .map(|(id, _)| id.clone())
-            .collect::<Vec<_>>();
-        zero_indegree.sort();
-
-        let mut queue = VecDeque::from(zero_indegree);
-        let mut sorted = Vec::with_capacity(nodes_by_id.len());
-
-        while let Some(node_id) = queue.pop_front() {
-            if let Some(node_index) = nodes_by_id.remove(&node_id) {
-                sorted.push(node_index);
-            }
-
-            if let Some(targets) = graph.get(&node_id) {
-                for target in targets {
-                    if let Some(value) = indegree.get_mut(target) {
-                        *value -= 1;
-                        if *value == 0 {
-                            queue.push_back(target.clone());
-                        }
-                    }
-                }
-            }
-        }
-
-        for node in &self.workflow.nodes {
-            if let Some(remain) = nodes_by_id.remove(&node.id) {
-                sorted.push(remain);
+        // 残留节点（环或孤立节点）按原序补齐
+        for (i, &v) in visited.iter().enumerate() {
+            if !v {
+                sorted.push(i);
             }
         }
 

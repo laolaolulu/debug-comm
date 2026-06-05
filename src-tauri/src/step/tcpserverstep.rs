@@ -19,7 +19,7 @@ fn default_max_read_bytes() -> usize {
     1024
 }
 
-type ClientWriters = Arc<Mutex<HashMap<usize, mpsc::UnboundedSender<Vec<u8>>>>>;
+type ClientWriters = Arc<Mutex<HashMap<usize, mpsc::UnboundedSender<Arc<Vec<u8>>>>>>;
 type ClientTasks = Arc<Mutex<Vec<JoinHandle<()>>>>;
 
 pub struct TcpServerStep {
@@ -34,11 +34,12 @@ impl TcpServerStep {
     /// 创建 TCP 服务端步骤并启动客户端监听任务。
     pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
         let context = BaseStepContext::new(node, workflow);
-        let end_flag =
+        let end_flag = Arc::new(
             parse_hex_end_flag(context.get_optional_data::<String>("end_flag")?.as_deref())
                 .map_err(|err| {
                     format!("tcpserverstep[{}] invalid end_flag: {err}", context.node.id)
-                })?;
+                })?,
+        );
         let bind_addr = context.get_data::<String>("bind_addr")?;
         let port = context.get_data::<u16>("port")?;
         let max_read_bytes = context
@@ -80,14 +81,14 @@ impl TcpServerStep {
                 next_client_id += 1;
 
                 let (mut reader, mut writer) = stream.into_split();
-                let (client_tx, mut client_rx) = mpsc::unbounded_channel::<Vec<u8>>();
+                let (client_tx, mut client_rx) = mpsc::unbounded_channel::<Arc<Vec<u8>>>();
                 if let Ok(mut clients) = clients_for_accept.lock() {
                     clients.insert(client_id, client_tx);
                 }
 
                 let clients_for_reader = Arc::clone(&clients_for_accept);
                 let context_for_reader = step_for_accept.context.clone();
-                let end_flag_for_reader = end_flag.clone();
+                let end_flag_for_reader = Arc::clone(&end_flag);
 
                 let reader_task = async_runtime::spawn(async move {
                     let mut read_buffer = vec![0_u8; max_read_bytes];
@@ -164,7 +165,7 @@ impl TcpServerStep {
 
 impl BaseStep for TcpServerStep {
     /// 接收上级下发消息并广播给所有 TCP 客户端。
-    fn read_up(&self, step_msg: StepMsg<Value>) {
+    fn read_up(&self, step_msg: &StepMsg<Value>) {
         let payload = match value_to_bytes(&step_msg.msg) {
             Ok(payload) => payload,
             Err(err) => {
@@ -176,9 +177,10 @@ impl BaseStep for TcpServerStep {
             return;
         }
 
+        let payload = Arc::new(payload);
         if let Ok(clients) = self.clients.lock() {
             for client_tx in clients.values() {
-                let _ = client_tx.send(payload.clone());
+                let _ = client_tx.send(Arc::clone(&payload));
             }
         }
     }

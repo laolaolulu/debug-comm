@@ -76,16 +76,12 @@ impl JavaScriptStep {
 
 impl BaseStep for JavaScriptStep {
     /// 上级消息下发到脚本步骤时触发 JS read_up。
-    fn read_up(&self, step_msg: StepMsg<Value>) {
-        self.send_message(step_msg);
+    fn read_up(&self, step_msg: &StepMsg<Value>) {
+        self.send_message(step_msg.clone());
     }
 
     /// 下级消息上行到脚本步骤时触发 JS read_down。
-    fn read_down(&self, step_msg: StepMsg<Value>) {
-        let step_by = step_msg.step_id.clone();
-        let msg = step_msg.msg.clone();
-        self.send_message(step_msg);
-
+    fn read_down(&self, step_msg: &StepMsg<Value>) {
         let Some(app) = self.context.app() else {
             return;
         };
@@ -95,11 +91,13 @@ impl BaseStep for JavaScriptStep {
         let payload = WorkflowStepMessagePayload {
             taskId: workflow.workflow.id.clone(),
             stepId: self.context.node.id.clone(),
-            stepBy: step_by,
-            msg,
+            stepBy: step_msg.step_id.clone(),
+            msg: step_msg.msg.clone(),
             time: current_time_millis(),
         };
         let _ = app.emit("workflow-step-message", payload);
+
+        self.send_message(step_msg.clone());
     }
 }
 
@@ -147,14 +145,14 @@ fn run_worker(
     let step_id = step_context.node.id.clone();
     let init_result = register_runtime(&mut context, &step_id)
         .and_then(|_| {
-            register_write_function(&mut context, "write_up", MsgType::Up, step_context.clone())
+            register_write_function(&mut context, "write_up", MsgType::Up, &step_context)
         })
         .and_then(|_| {
             register_write_function(
                 &mut context,
                 "write_down",
                 MsgType::Down,
-                step_context.clone(),
+                &step_context,
             )
         })
         .and_then(|_| {
@@ -169,7 +167,11 @@ fn run_worker(
                 })
         });
 
-    if init_tx.send(init_result.clone()).is_err() || init_result.is_err() {
+    if let Err(err) = &init_result {
+        let _ = init_tx.send(Err(err.clone()));
+        return;
+    }
+    if init_tx.send(Ok(())).is_err() {
         return;
     }
 
@@ -219,7 +221,7 @@ fn register_write_function(
     context: &mut Context,
     name: &str,
     action: MsgType,
-    step_context: BaseStepContext,
+    step_context: &BaseStepContext,
 ) -> Result<(), String> {
     let function_context = step_context.clone();
     let native_function = unsafe {
