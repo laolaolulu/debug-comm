@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::net::TcpListener as StdTcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 use tauri::async_runtime::{self, JoinHandle};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -32,12 +32,12 @@ pub struct TcpServerStep {
 
 impl TcpServerStep {
     /// 创建 TCP 服务端步骤并启动客户端监听任务。
-    pub fn new(node: &WorkflowNode, workflow: Arc<Workflow>) -> Result<Arc<Self>, String> {
-        let context = BaseStepContext::new(node, Arc::clone(&workflow));
+    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
+        let context = BaseStepContext::new(node, workflow);
         let end_flag =
             parse_hex_end_flag(context.get_optional_data::<String>("end_flag")?.as_deref())
                 .map_err(|err| {
-                    format!("tcpserverstep[{}] invalid end_flag: {err}", context.id())
+                    format!("tcpserverstep[{}] invalid end_flag: {err}", context.node.id)
                 })?;
         let bind_addr = context.get_data::<String>("bind_addr")?;
         let port = context.get_data::<u16>("port")?;
@@ -64,7 +64,7 @@ impl TcpServerStep {
         });
 
         let client_tasks = Arc::clone(&step.client_tasks);
-        let context_for_accept = step.context.clone();
+        let step_for_accept = Arc::clone(&step);
         let running_for_accept = Arc::clone(&step.running);
         let clients_for_accept = Arc::clone(&clients);
         let max_read_bytes = max_read_bytes.max(1);
@@ -86,7 +86,7 @@ impl TcpServerStep {
                 }
 
                 let clients_for_reader = Arc::clone(&clients_for_accept);
-                let context_for_reader = context_for_accept.clone();
+                let context_for_reader = step_for_accept.context.clone();
                 let end_flag_for_reader = end_flag.clone();
 
                 let reader_task = async_runtime::spawn(async move {

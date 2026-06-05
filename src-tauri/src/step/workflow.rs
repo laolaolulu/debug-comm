@@ -90,6 +90,11 @@ pub struct WorkflowStartResult {
 }
 
 impl Workflow {
+    /// 返回 Tauri 应用句柄（如有）。
+    pub fn app(&self) -> Option<&AppHandle> {
+        self.app.as_ref()
+    }
+
     /// 返回当前后端支持的所有步骤类型定义。
     pub fn available_steps() -> Vec<StepManifest> {
         vec![
@@ -225,31 +230,31 @@ impl Workflow {
         self: &Arc<Self>,
         node: &WorkflowNode,
     ) -> Result<Arc<dyn BaseStep>, String> {
+        let node = Arc::new(node.clone());
+        let workflow = Arc::downgrade(self);
         match node.r#type.to_lowercase().as_str() {
             "disinputstep" => {
-                let step: Arc<dyn BaseStep> =
-                    DisInputStep::new(node, Arc::clone(self), self.app.clone())?;
+                let step: Arc<dyn BaseStep> = DisInputStep::new(node, workflow)?;
                 Ok(step)
             }
             "disoutputstep" => {
-                let step: Arc<dyn BaseStep> =
-                    DisOutputStep::new(node, Arc::clone(self), self.app.clone())?;
+                let step: Arc<dyn BaseStep> = DisOutputStep::new(node, workflow)?;
                 Ok(step)
             }
             "serialportstep" => {
-                let step: Arc<dyn BaseStep> = SerialPortStep::new(node, Arc::clone(self))?;
+                let step: Arc<dyn BaseStep> = SerialPortStep::new(node, workflow)?;
                 Ok(step)
             }
             "tcpclientstep" => {
-                let step: Arc<dyn BaseStep> = TcpClientStep::new(node, Arc::clone(self))?;
+                let step: Arc<dyn BaseStep> = TcpClientStep::new(node, workflow)?;
                 Ok(step)
             }
             "tcpserverstep" => {
-                let step: Arc<dyn BaseStep> = TcpServerStep::new(node, Arc::clone(self))?;
+                let step: Arc<dyn BaseStep> = TcpServerStep::new(node, workflow)?;
                 Ok(step)
             }
             "javascriptstep" => {
-                let step: Arc<dyn BaseStep> = JavaScriptStep::new(node, Arc::clone(self))?;
+                let step: Arc<dyn BaseStep> = JavaScriptStep::new(node, workflow)?;
                 Ok(step)
             }
             _ => Err(format!("unsupported step type: {}", node.r#type)),

@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// 消息类型。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -188,4 +189,23 @@ pub struct WorkflowEdge {
     /// 保留前端 edge 其他字段。
     #[serde(flatten)]
     pub extra: HashMap<String, Value>,
+}
+
+/// 步骤消息推送至前端的载荷。
+#[derive(Debug, Clone, Serialize)]
+#[allow(non_snake_case)]
+pub struct WorkflowStepMessagePayload {
+    pub taskId: String,
+    pub stepId: String,
+    pub stepBy: String,
+    pub msg: Value,
+    pub time: u64,
+}
+
+/// 返回当前毫秒时间戳。
+pub fn current_time_millis() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis().min(u128::from(u64::MAX)) as u64)
+        .unwrap_or_default()
 }

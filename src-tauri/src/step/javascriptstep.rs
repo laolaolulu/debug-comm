@@ -1,14 +1,18 @@
 use crate::step::basestep::{BaseStep, BaseStepContext, StepManifestProvider};
-use crate::step::model::{MsgType, StepManifest, StepManifestData, StepMsg, WorkflowNode};
+use crate::step::model::{
+    current_time_millis, MsgType, StepManifest, StepManifestData, StepMsg, WorkflowNode,
+    WorkflowStepMessagePayload,
+};
 use crate::step::workflow::Workflow;
 use boa_engine::native_function::NativeFunction;
 use boa_engine::object::builtins::JsTypedArray;
 use boa_engine::{Context, JsResult, JsString, JsValue, Source};
 use serde_json::Value;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
+use tauri::Emitter;
 
 const DEFAULT_SCRIPT: &str = r#"function read_up(stepMsg) {
   write_down(stepMsg.msg);
@@ -27,13 +31,14 @@ enum JavaScriptStepEvent {
 }
 
 pub struct JavaScriptStep {
+    context: BaseStepContext,
     tx: Sender<JavaScriptStepEvent>,
     worker: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl JavaScriptStep {
     /// 创建 JS 脚本步骤并启动脚本运行线程。
-    pub fn new(node: &WorkflowNode, workflow: Arc<Workflow>) -> Result<Arc<Self>, String> {
+    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
         let context = BaseStepContext::new(node, workflow);
         let script = context.get_data::<String>("script")?;
         let (tx, rx) = mpsc::channel::<JavaScriptStepEvent>();
@@ -45,6 +50,7 @@ impl JavaScriptStep {
 
         match init_rx.recv() {
             Ok(Ok(())) => Ok(Arc::new(Self {
+                context,
                 tx,
                 worker: Mutex::new(Some(worker)),
             })),
@@ -56,7 +62,7 @@ impl JavaScriptStep {
                 let _ = worker.join();
                 Err(format!(
                     "javascriptstep[{}] init failed: {err}",
-                    context.id()
+                    context.node.id
                 ))
             }
         }
@@ -76,7 +82,24 @@ impl BaseStep for JavaScriptStep {
 
     /// 下级消息上行到脚本步骤时触发 JS read_down。
     fn read_down(&self, step_msg: StepMsg<Value>) {
+        let step_by = step_msg.step_id.clone();
+        let msg = step_msg.msg.clone();
         self.send_message(step_msg);
+
+        let Some(app) = self.context.app() else {
+            return;
+        };
+        let Ok(workflow) = self.context.workflow() else {
+            return;
+        };
+        let payload = WorkflowStepMessagePayload {
+            taskId: workflow.workflow.id.clone(),
+            stepId: self.context.node.id.clone(),
+            stepBy: step_by,
+            msg,
+            time: current_time_millis(),
+        };
+        let _ = app.emit("workflow-step-message", payload);
     }
 }
 
@@ -121,7 +144,7 @@ fn run_worker(
     init_tx: Sender<Result<(), String>>,
 ) {
     let mut context = Context::default();
-    let step_id = step_context.id().to_string();
+    let step_id = step_context.node.id.clone();
     let init_result = register_runtime(&mut context, &step_id)
         .and_then(|_| {
             register_write_function(&mut context, "write_up", MsgType::Up, step_context.clone())
@@ -141,7 +164,7 @@ fn run_worker(
                 .map_err(|err| {
                     format!(
                         "javascriptstep[{}] init script failed: {err}",
-                        step_context.id()
+                        step_context.node.id
                     )
                 })
         });
@@ -165,7 +188,7 @@ fn run_worker(
                     if let Err(err) = call_script_reader(&mut context, &step_msg) {
                         eprintln!(
                             "javascriptstep[{}] message ignored: {err}",
-                            step_context.id()
+                            step_context.node.id
                         );
                     }
                     run_runtime_jobs(&mut context, &step_id, "message");
@@ -216,7 +239,7 @@ fn register_write_function(
                 Err(err) => {
                     eprintln!(
                         "javascriptstep[{}] write failed: {err}",
-                        function_context.id()
+                        function_context.node.id
                     );
                     Ok(JsValue::undefined())
                 }
@@ -229,7 +252,7 @@ fn register_write_function(
         .map_err(|err| {
             format!(
                 "javascriptstep[{}] register {name} failed: {err}",
-                step_context.id()
+                step_context.node.id
             )
         })
 }

@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 use serialport::available_ports;
 use std::io::{ErrorKind, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant};
 use tauri::async_runtime::{self, JoinHandle};
 
@@ -21,12 +21,12 @@ pub struct SerialPortStep {
 
 impl SerialPortStep {
     /// 创建串口步骤，打开串口并启动后台读取任务。
-    pub fn new(node: &WorkflowNode, workflow: Arc<Workflow>) -> Result<Arc<Self>, String> {
-        let context = BaseStepContext::new(node, Arc::clone(&workflow));
+    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
+        let context = BaseStepContext::new(node, workflow);
         let end_flag =
             parse_hex_end_flag(context.get_optional_data::<String>("end_flag")?.as_deref())
                 .map_err(|err| {
-                    format!("serialportstep[{}] invalid end_flag: {err}", context.id())
+                    format!("serialportstep[{}] invalid end_flag: {err}", context.node.id)
                 })?;
         let port_name = context.get_data::<String>("port_name")?;
         let baud_rate = context.get_data::<u32>("baud_rate")?;
@@ -55,7 +55,7 @@ impl SerialPortStep {
             read_task: Mutex::new(None),
         });
 
-        let context_for_read = step.context.clone();
+        let step_for_read = Arc::clone(&step);
         let running_for_read = Arc::clone(&step.running);
         let read_task = async_runtime::spawn_blocking(move || {
             let mut buffer = vec![0_u8; 1024];
@@ -72,7 +72,7 @@ impl SerialPortStep {
                         if last_time.elapsed() >= coalesce_timeout && !raw_buffer.is_empty() {
                             let payload = raw_buffer.split_off(0);
                             last_receive_time = None;
-                            if context_for_read.write_up(payload).is_err() {
+                            if step_for_read.context.write_up(payload).is_err() {
                                 return;
                             }
                         }
@@ -89,7 +89,7 @@ impl SerialPortStep {
                                 let packet_end = index + flag.len();
                                 let payload = packet_buffer[..packet_end].to_vec();
                                 packet_buffer.drain(..packet_end);
-                                if context_for_read.write_up(payload).is_err() {
+                                if step_for_read.context.write_up(payload).is_err() {
                                     return;
                                 }
                             }

@@ -1,41 +1,22 @@
-use crate::step::basestep::{BaseStep, StepManifestProvider};
-use crate::step::model::{StepManifest, StepManifestData, StepMsg, WorkflowNode};
+use crate::step::basestep::{BaseStep, BaseStepContext, StepManifestProvider};
+use crate::step::model::{
+    current_time_millis, StepManifest, StepManifestData, StepMsg, WorkflowNode,
+    WorkflowStepMessagePayload,
+};
 use crate::step::workflow::Workflow;
-use serde::Serialize;
 use serde_json::Value;
-use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter};
-
-#[derive(Debug, Clone, Serialize)]
-struct WorkflowStepMessagePayload {
-    #[serde(rename = "taskId")]
-    task_id: String,
-    #[serde(rename = "stepId")]
-    step_id: String,
-    #[serde(rename = "stepBy")]
-    step_by: String,
-    msg: Value,
-    time: u64,
-}
+use std::sync::{Arc, Weak};
+use tauri::Emitter;
 
 pub struct DisOutputStep {
-    id: String,
-    workflow_id: String,
-    app: Option<AppHandle>,
+    context: BaseStepContext,
 }
 
 impl DisOutputStep {
     /// 创建接收数据窗口步骤。
-    pub fn new(
-        node: &WorkflowNode,
-        workflow: Arc<Workflow>,
-        app: Option<AppHandle>,
-    ) -> Result<Arc<Self>, String> {
+    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
         Ok(Arc::new(Self {
-            id: node.id.clone(),
-            workflow_id: workflow.workflow.id.clone(),
-            app,
+            context: BaseStepContext::new(node, workflow),
         }))
     }
 }
@@ -43,13 +24,16 @@ impl DisOutputStep {
 impl BaseStep for DisOutputStep {
     /// 接收下级上行消息并推送到前端。
     fn read_down(&self, step_msg: StepMsg<Value>) {
-        let Some(app) = &self.app else {
+        let Some(app) = self.context.app() else {
+            return;
+        };
+        let Ok(workflow) = self.context.workflow() else {
             return;
         };
         let payload = WorkflowStepMessagePayload {
-            task_id: self.workflow_id.clone(),
-            step_id: self.id.clone(),
-            step_by: step_msg.step_id,
+            taskId: workflow.workflow.id.clone(),
+            stepId: self.context.node.id.clone(),
+            stepBy: step_msg.step_id,
             msg: step_msg.msg,
             time: current_time_millis(),
         };
@@ -69,12 +53,4 @@ impl StepManifestProvider for DisOutputStep {
             },
         }
     }
-}
-
-/// 返回当前毫秒时间戳。
-fn current_time_millis() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis().min(u128::from(u64::MAX)) as u64)
-        .unwrap_or_default()
 }
