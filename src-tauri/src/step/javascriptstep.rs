@@ -82,20 +82,7 @@ impl BaseStep for JavaScriptStep {
 
     /// 下级消息上行到脚本步骤时触发 JS read_down。
     fn read_down(&self, step_msg: &StepMsg<Value>) {
-        let Some(app) = self.context.app() else {
-            return;
-        };
-        let Ok(workflow) = self.context.workflow() else {
-            return;
-        };
-        let payload = WorkflowStepMessagePayload {
-            taskId: &workflow.definition.id,
-            stepId: &self.context.node.id,
-            stepBy: &step_msg.step_id,
-            msg: &step_msg.msg,
-            time: current_time_millis(),
-        };
-        let _ = app.emit("workflow-step-message", payload);
+        emit_step_message(&self.context, &step_msg.step_id, &step_msg.msg);
 
         self.send_message(step_msg.clone());
     }
@@ -210,6 +197,23 @@ fn run_runtime_jobs(context: &mut Context, step_id: &str, source: &str) {
     }
 }
 
+fn emit_step_message(step_context: &BaseStepContext, step_by: &str, msg: &Value) {
+    let Some(app) = step_context.app() else {
+        return;
+    };
+    let Ok(workflow) = step_context.workflow() else {
+        return;
+    };
+    let payload = WorkflowStepMessagePayload {
+        taskId: &workflow.definition.id,
+        stepId: &step_context.node.id,
+        stepBy: step_by,
+        msg,
+        time: current_time_millis(),
+    };
+    let _ = app.emit("workflow-step-message", payload);
+}
+
 fn register_write_function(
     context: &mut Context,
     name: &str,
@@ -225,12 +229,17 @@ fn register_write_function(
                 .transpose()?
                 .unwrap_or(Value::Null);
             let result = match action {
-                MsgType::Up => function_context.write_up(msg),
-                MsgType::Down => function_context.write_down(msg),
+                MsgType::Up => function_context.write_up(msg.clone()),
+                MsgType::Down => function_context.write_down(msg.clone()),
             };
 
             match result {
-                Ok(count) => Ok(JsValue::from(count as i32)),
+                Ok(count) => {
+                    if action == MsgType::Down {
+                        emit_step_message(&function_context, &function_context.node.id, &msg);
+                    }
+                    Ok(JsValue::from(count as i32))
+                }
                 Err(err) => {
                     eprintln!(
                         "javascriptstep[{}] write failed: {err}",
