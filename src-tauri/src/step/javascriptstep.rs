@@ -289,6 +289,7 @@ fn call_script_reader(context: &mut Context, step_msg: &StepMsg<Value>) -> Resul
     let msg_json = serde_json::to_string(&serde_json::json!({
         "step_id": &step_msg.step_id,
         "action": step_msg.action as u8,
+        "to_step": &step_msg.to_step,
         "msg": &step_msg.msg,
     }))
     .map_err(|err| err.to_string())?;

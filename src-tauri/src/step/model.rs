@@ -19,8 +19,9 @@ pub struct StepMsg<T> {
     pub step_id: String,
     /// 消息类型。
     pub action: MsgType,
-    ///消息发送给那个步骤
-    pub to_step: String,
+    ///消息发送给哪个步骤，可省略。
+    #[serde(default)]
+    pub to_step: Option<String>,
     /// 消息数据。
     pub msg: T,
 }

@@ -26,7 +26,10 @@ impl SerialPortStep {
         let end_flag =
             parse_hex_end_flag(context.get_optional_data::<String>("end_flag")?.as_deref())
                 .map_err(|err| {
-                    format!("serialportstep[{}] invalid end_flag: {err}", context.node.id)
+                    format!(
+                        "serialportstep[{}] invalid end_flag: {err}",
+                        context.node.id
+                    )
                 })?;
         let port_name = context.get_data::<String>("port_name")?;
         let baud_rate = context.get_data::<u32>("baud_rate")?;
@@ -179,7 +182,10 @@ impl StepManifestProvider for SerialPortStep {
     fn manifest() -> StepManifest {
         let mut port_options = Map::new();
         for port in available_ports().unwrap_or_default() {
-            port_options.insert(port.port_name.clone(), serde_json::json!({ "text": &port.port_name }));
+            port_options.insert(
+                port.port_name.clone(),
+                serde_json::json!({ "text": &port.port_name }),
+            );
         }
         let default_port = port_options
             .keys()

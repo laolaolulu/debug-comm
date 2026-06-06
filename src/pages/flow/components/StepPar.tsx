@@ -54,10 +54,10 @@ const withNodeDataIndex = (
     }
 
     if (Array.isArray(column.columns)) {
-      nextColumn.columns = withNodeDataIndex(
-        column.columns as ProFormColumnsType[],
-        node,
-      );
+      nextColumn.columns =
+        column.valueType === 'formList'
+          ? column.columns
+          : withNodeDataIndex(column.columns as ProFormColumnsType[], node);
     }
 
     return nextColumn;

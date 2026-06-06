@@ -66,8 +66,7 @@ impl BaseStepContext {
     where
         T: Serialize,
     {
-        self.workflow()?
-            .publish(&self.node.id, MsgType::Down, msg)
+        self.workflow()?.publish(&self.node.id, MsgType::Down, msg)
     }
 
     /// 向上级步骤发布消息。
@@ -75,8 +74,7 @@ impl BaseStepContext {
     where
         T: Serialize,
     {
-        self.workflow()?
-            .publish(&self.node.id, MsgType::Up, msg)
+        self.workflow()?.publish(&self.node.id, MsgType::Up, msg)
     }
 }
 

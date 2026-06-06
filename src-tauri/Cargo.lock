@@ -877,6 +877,7 @@ version = "0.1.1"
 dependencies = [
  "boa_engine",
  "boa_runtime",
+ "modbus-core",
  "serde",
  "serde_json",
  "serialport",
@@ -2482,6 +2483,15 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "modbus-core"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60040f846a5440a37a3f2deb113ab80924ce672428e94b0a419d95c31a84802a"
+dependencies = [
+ "byteorder",
 ]
 
 [[package]]

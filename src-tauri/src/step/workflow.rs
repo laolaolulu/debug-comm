@@ -2,6 +2,7 @@ use crate::step::basestep::{BaseStep, StepManifestProvider};
 use crate::step::disinputstep::DisInputStep;
 use crate::step::disoutputstep::DisOutputStep;
 use crate::step::javascriptstep::JavaScriptStep;
+use crate::step::modbusstep::ModbusStep;
 use crate::step::model::{MsgType, StepManifest, StepMsg, WorkflowDefinition, WorkflowNode};
 use crate::step::serialportstep::SerialPortStep;
 use crate::step::tcpclientstep::TcpClientStep;
@@ -48,6 +49,7 @@ impl Workflow {
             TcpClientStep::manifest(),
             TcpServerStep::manifest(),
             SerialPortStep::manifest(),
+            ModbusStep::manifest(),
             JavaScriptStep::manifest(),
         ]
     }
@@ -109,16 +111,19 @@ impl Workflow {
         let step_msg = StepMsg {
             step_id: step_id.to_owned(),
             action,
+            to_step: None,
             msg: serde_json::to_value(msg).map_err(|err| err.to_string())?,
         };
 
         let targets = self.message_targets(&step_msg);
         let count = targets.len();
 
-        for target in targets {
-            match step_msg.action {
-                MsgType::Down => target.read_up(&step_msg),
-                MsgType::Up => target.read_down(&step_msg),
+        for (target_id, target) in targets {
+            let mut target_msg = step_msg.clone();
+            target_msg.to_step = Some(target_id);
+            match target_msg.action {
+                MsgType::Down => target.read_up(&target_msg),
+                MsgType::Up => target.read_down(&target_msg),
             }
         }
 
@@ -179,6 +184,10 @@ impl Workflow {
             }
             "tcpserverstep" => {
                 let step: Arc<dyn BaseStep> = TcpServerStep::new(node, workflow)?;
+                Ok(step)
+            }
+            "modbusstep" => {
+                let step: Arc<dyn BaseStep> = ModbusStep::new(node, workflow)?;
                 Ok(step)
             }
             "javascriptstep" => {
@@ -249,7 +258,7 @@ impl Workflow {
     }
 
     /// 根据消息方向找到需要触发的相邻步骤。
-    fn message_targets(&self, step_msg: &StepMsg<Value>) -> Vec<Arc<dyn BaseStep>> {
+    fn message_targets(&self, step_msg: &StepMsg<Value>) -> Vec<(String, Arc<dyn BaseStep>)> {
         let Ok(steps) = self.steps.read() else {
             return Vec::new();
         };
@@ -258,11 +267,14 @@ impl Workflow {
             .edges
             .iter()
             .filter_map(|edge| match step_msg.action {
-                MsgType::Down if edge.source == step_msg.step_id => steps.get(&edge.target),
-                MsgType::Up if edge.target == step_msg.step_id => steps.get(&edge.source),
+                MsgType::Down if edge.source == step_msg.step_id => steps
+                    .get(&edge.target)
+                    .map(|step| (edge.target.clone(), Arc::clone(step))),
+                MsgType::Up if edge.target == step_msg.step_id => steps
+                    .get(&edge.source)
+                    .map(|step| (edge.source.clone(), Arc::clone(step))),
                 _ => None,
             })
-            .cloned()
             .collect()
     }
 }
