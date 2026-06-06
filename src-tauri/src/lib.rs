@@ -6,13 +6,12 @@ use tauri::AppHandle;
 
 /// 启动工作流。
 #[tauri::command]
-fn start_workflow(json: &str, app: AppHandle) -> Result<WorkflowStartResult, String> {
-    let definition =
-        serde_json::from_str::<WorkflowDefinition>(json).map_err(|err| err.to_string())?;
-
+fn start_workflow(
+    definition: WorkflowDefinition,
+    app: AppHandle,
+) -> Result<WorkflowStartResult, String> {
     Workflow::remove(&definition.id);
-
-    let workflow = Workflow::new_with_app(definition, app);
+    let workflow = Workflow::new(definition, app);
     workflow.run()
 }
 

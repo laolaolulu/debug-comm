@@ -192,13 +192,13 @@ pub struct WorkflowEdge {
 }
 
 /// 步骤消息推送至前端的载荷。
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[allow(non_snake_case)]
-pub struct WorkflowStepMessagePayload {
-    pub taskId: String,
-    pub stepId: String,
-    pub stepBy: String,
-    pub msg: Value,
+pub struct WorkflowStepMessagePayload<'a> {
+    pub taskId: &'a str,
+    pub stepId: &'a str,
+    pub stepBy: &'a str,
+    pub msg: &'a Value,
     pub time: u64,
 }
 

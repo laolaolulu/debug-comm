@@ -31,10 +31,10 @@ impl BaseStep for DisOutputStep {
             return;
         };
         let payload = WorkflowStepMessagePayload {
-            taskId: workflow.workflow.id.clone(),
-            stepId: self.context.node.id.clone(),
-            stepBy: step_msg.step_id.clone(),
-            msg: step_msg.msg.clone(),
+            taskId: &workflow.definition.id,
+            stepId: &self.context.node.id,
+            stepBy: &step_msg.step_id,
+            msg: &step_msg.msg,
             time: current_time_millis(),
         };
         let _ = app.emit("workflow-step-message", payload);

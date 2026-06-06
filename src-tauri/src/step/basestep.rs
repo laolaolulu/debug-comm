@@ -21,7 +21,7 @@ impl BaseStepContext {
 
     /// 返回 Tauri 应用句柄克隆（如有）。
     pub fn app(&self) -> Option<AppHandle> {
-        self.workflow.upgrade()?.app().cloned()
+        self.workflow.upgrade()?.app.clone()
     }
 
     /// 获取所属工作流实例。

@@ -89,10 +89,10 @@ impl BaseStep for JavaScriptStep {
             return;
         };
         let payload = WorkflowStepMessagePayload {
-            taskId: workflow.workflow.id.clone(),
-            stepId: self.context.node.id.clone(),
-            stepBy: step_msg.step_id.clone(),
-            msg: step_msg.msg.clone(),
+            taskId: &workflow.definition.id,
+            stepId: &self.context.node.id,
+            stepBy: &step_msg.step_id,
+            msg: &step_msg.msg,
             time: current_time_millis(),
         };
         let _ = app.emit("workflow-step-message", payload);
@@ -144,16 +144,9 @@ fn run_worker(
     let mut context = Context::default();
     let step_id = step_context.node.id.clone();
     let init_result = register_runtime(&mut context, &step_id)
+        .and_then(|_| register_write_function(&mut context, "write_up", MsgType::Up, &step_context))
         .and_then(|_| {
-            register_write_function(&mut context, "write_up", MsgType::Up, &step_context)
-        })
-        .and_then(|_| {
-            register_write_function(
-                &mut context,
-                "write_down",
-                MsgType::Down,
-                &step_context,
-            )
+            register_write_function(&mut context, "write_down", MsgType::Down, &step_context)
         })
         .and_then(|_| {
             context

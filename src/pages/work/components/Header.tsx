@@ -79,7 +79,7 @@ export default () => {
             onClick={async () => {
               try {
                 const result = await invoke<WorkflowStartResult>('start_workflow', {
-                  json: JSON.stringify(select),
+                  definition: select,
                 });
                 if (result.errors.length === 0) {
                   if (result.started) {
