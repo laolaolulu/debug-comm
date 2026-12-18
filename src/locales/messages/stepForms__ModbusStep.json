@@ -4,14 +4,14 @@
     "defaultMessage": "模式",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 25,
-      "column": 17,
-      "index": 1108
+      "line": 43,
+      "column": 12,
+      "index": 1202
     },
     "end": {
-      "line": 25,
-      "column": 83,
-      "index": 1174
+      "line": 43,
+      "column": 78,
+      "index": 1268
     }
   },
   {
@@ -19,14 +19,14 @@
     "defaultMessage": "主站 TCP/IP",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 29,
+      "line": 48,
       "column": 43,
-      "index": 1313
+      "index": 1419
     },
     "end": {
-      "line": 29,
-      "column": 113,
-      "index": 1383
+      "line": 51,
+      "column": 13,
+      "index": 1533
     }
   },
   {
@@ -34,14 +34,14 @@
     "defaultMessage": "从站 TCP/IP",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 30,
+      "line": 52,
       "column": 42,
-      "index": 1429
+      "index": 1579
     },
     "end": {
-      "line": 30,
-      "column": 111,
-      "index": 1498
+      "line": 55,
+      "column": 13,
+      "index": 1692
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "主站 RTU",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 31,
+      "line": 56,
       "column": 43,
-      "index": 1545
+      "index": 1739
     },
     "end": {
-      "line": 31,
-      "column": 110,
-      "index": 1612
+      "line": 59,
+      "column": 13,
+      "index": 1850
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "从站 RTU",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 32,
+      "line": 60,
       "column": 42,
-      "index": 1658
+      "index": 1896
     },
     "end": {
-      "line": 32,
-      "column": 108,
-      "index": 1724
+      "line": 63,
+      "column": 13,
+      "index": 2006
     }
   },
   {
@@ -79,14 +79,14 @@
     "defaultMessage": "扫描周期(ms)",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 37,
-      "column": 48,
-      "index": 1860
+      "line": 70,
+      "column": 14,
+      "index": 2172
     },
     "end": {
-      "line": 37,
-      "column": 132,
-      "index": 1944
+      "line": 73,
+      "column": 16,
+      "index": 2305
     }
   },
   {
@@ -94,44 +94,44 @@
     "defaultMessage": "字节序",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 45,
-      "column": 17,
-      "index": 2272
+      "line": 93,
+      "column": 12,
+      "index": 2771
     },
     "end": {
-      "line": 45,
-      "column": 86,
-      "index": 2341
+      "line": 96,
+      "column": 14,
+      "index": 2883
     }
   },
   {
     "id": "step.ModbusStep.endian.BigEndian",
-    "defaultMessage": "大端序",
+    "defaultMessage": "大端",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 48,
+      "line": 100,
       "column": 42,
-      "index": 2448
+      "index": 3002
     },
     "end": {
-      "line": 48,
-      "column": 107,
-      "index": 2513
+      "line": 103,
+      "column": 13,
+      "index": 3110
     }
   },
   {
     "id": "step.ModbusStep.endian.LittleEndian",
-    "defaultMessage": "小端序",
+    "defaultMessage": "小端",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 49,
+      "line": 104,
       "column": 45,
-      "index": 2562
+      "index": 3159
     },
     "end": {
-      "line": 49,
-      "column": 113,
-      "index": 2630
+      "line": 107,
+      "column": 13,
+      "index": 3270
     }
   },
   {
@@ -139,44 +139,44 @@
     "defaultMessage": "字序",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 55,
-      "column": 17,
-      "index": 2826
+      "line": 117,
+      "column": 12,
+      "index": 3518
     },
     "end": {
-      "line": 55,
-      "column": 89,
-      "index": 2898
+      "line": 120,
+      "column": 14,
+      "index": 3633
     }
   },
   {
     "id": "step.ModbusStep.word_order.Normal",
-    "defaultMessage": "正常顺序",
+    "defaultMessage": "正常",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 58,
+      "line": 124,
       "column": 39,
-      "index": 2999
+      "index": 3746
     },
     "end": {
-      "line": 58,
-      "column": 106,
-      "index": 3066
+      "line": 127,
+      "column": 13,
+      "index": 3855
     }
   },
   {
     "id": "step.ModbusStep.word_order.Swapped",
-    "defaultMessage": "交换顺序",
+    "defaultMessage": "交换",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 59,
+      "line": 128,
       "column": 40,
-      "index": 3110
+      "index": 3899
     },
     "end": {
-      "line": 59,
-      "column": 108,
-      "index": 3178
+      "line": 131,
+      "column": 13,
+      "index": 4009
     }
   },
   {
@@ -184,14 +184,14 @@
     "defaultMessage": "寄存器地址列表",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 64,
+      "line": 136,
       "column": 8,
-      "index": 3311
+      "index": 4142
     },
     "end": {
-      "line": 64,
-      "column": 84,
-      "index": 3387
+      "line": 139,
+      "column": 10,
+      "index": 4249
     }
   },
   {
@@ -199,14 +199,14 @@
     "defaultMessage": "添加",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 71,
+      "line": 151,
       "column": 10,
-      "index": 3620
+      "index": 4521
     },
     "end": {
-      "line": 71,
+      "line": 151,
       "column": 72,
-      "index": 3682
+      "index": 4583
     }
   },
   {
@@ -214,14 +214,14 @@
     "defaultMessage": "名称",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 90,
+      "line": 192,
       "column": 46,
-      "index": 4544
+      "index": 6105
     },
     "end": {
-      "line": 90,
-      "column": 98,
-      "index": 4596
+      "line": 195,
+      "column": 15,
+      "index": 6207
     }
   },
   {
@@ -229,14 +229,14 @@
     "defaultMessage": "地址",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 92,
+      "line": 202,
       "column": 46,
-      "index": 4765
+      "index": 6449
     },
     "end": {
-      "line": 92,
-      "column": 101,
-      "index": 4820
+      "line": 205,
+      "column": 15,
+      "index": 6554
     }
   },
   {
@@ -244,14 +244,14 @@
     "defaultMessage": "类型",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 95,
+      "line": 215,
       "column": 46,
-      "index": 4988
+      "index": 6888
     },
     "end": {
-      "line": 95,
-      "column": 103,
-      "index": 5045
+      "line": 218,
+      "column": 15,
+      "index": 6995
     }
   },
   {
@@ -259,14 +259,14 @@
     "defaultMessage": "值",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
     "start": {
-      "line": 102,
+      "line": 239,
       "column": 46,
-      "index": 5445
+      "index": 7660
     },
     "end": {
-      "line": 102,
-      "column": 106,
-      "index": 5505
+      "line": 242,
+      "column": 15,
+      "index": 7770
     }
   }
 ]

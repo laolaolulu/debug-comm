@@ -1,3 +1,4 @@
+import './ModbusStep.css';
 import { useRef } from 'react';
 import { Button, Flex, Space } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -16,19 +17,18 @@ export default function ModbusStepForm({ children, ...props }) {
   const registers = useRef(null);
   const columns = {
     display: 'grid',
-    gridTemplateColumns:
-      'minmax(56px, 1fr) minmax(48px, 0.8fr) 62px minmax(44px, 0.75fr)',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   };
-  // 前三列与下一列重叠一像素，让相邻控件共用边框。
+  // 每行左侧控件与右侧控件共用边框。
   const compact = { style: { width: 'calc(100% + 1px)', minWidth: 0 } };
   const numeric = { ...compact, controls: false };
   return (
     <ProForm {...props} submitter={false}>
       {children}
       <div
+        className='modbus-mode-row'
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
           gap: 8,
           alignItems: 'end',
         }}
@@ -99,11 +99,11 @@ export default function ModbusStepForm({ children, ...props }) {
           valueEnum={{
             BigEndian: intl.formatMessage({
               id: 'step.ModbusStep.endian.BigEndian',
-              defaultMessage: '大端序',
+              defaultMessage: '大端',
             }),
             LittleEndian: intl.formatMessage({
               id: 'step.ModbusStep.endian.LittleEndian',
-              defaultMessage: '小端序',
+              defaultMessage: '小端',
             }),
           }}
         />
@@ -123,11 +123,11 @@ export default function ModbusStepForm({ children, ...props }) {
           valueEnum={{
             Normal: intl.formatMessage({
               id: 'step.ModbusStep.word_order.Normal',
-              defaultMessage: '正常顺序',
+              defaultMessage: '正常',
             }),
             Swapped: intl.formatMessage({
               id: 'step.ModbusStep.word_order.Swapped',
-              defaultMessage: '交换顺序',
+              defaultMessage: '交换',
             }),
           }}
         />
@@ -152,28 +152,35 @@ export default function ModbusStepForm({ children, ...props }) {
         </Button>
       </Flex>
       <div style={{ overflowX: 'auto' }}>
-        <div style={{ minWidth: 262 }}>
+        <div style={{ minWidth: 148 }}>
           <ProFormList
             name='registers'
             actionRef={registers}
-            initialValue={[
-              { name: '', data_type: 'U16' },
-            ]}
+            initialValue={[{ name: '', data_type: 'U16' }]}
             creatorButtonProps={false}
             copyIconProps={{ tooltipText: false }}
             deleteIconProps={{ tooltipText: false }}
-            itemContainerRender={(fields) => (
-              <Space.Compact block size='small' style={columns}>
-                {fields}
-              </Space.Compact>
+            containerStyle={{ flex: 1, minWidth: 0 }}
+            itemContainerRender={([name, address, type, value]) => (
+              <Flex vertical className='modbus-register'>
+                <Space.Compact block size='small' style={columns}>
+                  {name}
+                  {type}
+                </Space.Compact>
+                <Space.Compact block size='small' style={columns}>
+                  {address}
+                  {value}
+                </Space.Compact>
+              </Flex>
             )}
             itemRender={({ listDom, action }) => (
-              <Flex align='center' style={{ marginBottom: 4 }}>
+              <Flex align='center' style={{ marginBottom: 12 }}>
                 {listDom}
                 <Flex
+                  vertical
                   align='center'
-                  justify='space-evenly'
-                  style={{ flex: '0 0 52px' }}
+                  justify='space-around'
+                  style={{ flex: '0 0 26px', height: 47 }}
                 >
                   {action?.props.children}
                 </Flex>
@@ -197,7 +204,11 @@ export default function ModbusStepForm({ children, ...props }) {
                 defaultMessage: '地址',
               })}
               fieldProps={numeric}
-              formItemProps={{ normalize: value => value ?? undefined, noStyle: true, minWidth: 10 }}
+              formItemProps={{
+                normalize: (value) => value ?? undefined,
+                noStyle: true,
+                minWidth: 10,
+              }}
             />
             <ProFormSelect
               name='data_type'
@@ -206,7 +217,10 @@ export default function ModbusStepForm({ children, ...props }) {
                 defaultMessage: '类型',
               })}
               allowClear={false}
-              fieldProps={{ ...compact, popupMatchSelectWidth: false }}
+              fieldProps={{
+                style: { width: '100%', minWidth: 0 },
+                popupMatchSelectWidth: false,
+              }}
               formItemProps={{ noStyle: true }}
               options={[
                 'Coil',
@@ -230,7 +244,10 @@ export default function ModbusStepForm({ children, ...props }) {
                 controls: false,
                 style: { width: '100%', minWidth: 10 },
               }}
-              formItemProps={{ normalize: value => value ?? undefined, noStyle: true }}
+              formItemProps={{
+                normalize: (value) => value ?? undefined,
+                noStyle: true,
+              }}
             />
           </ProFormList>
         </div>

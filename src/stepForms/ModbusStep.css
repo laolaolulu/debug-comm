@@ -1,0 +1,34 @@
+/* 两个横向紧凑组在中间共用一条边框，只保留外侧圆角。 */
+.modbus-register > .ant-space-compact:first-child > * {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.modbus-register > .ant-space-compact + .ant-space-compact {
+  margin-top: -1px;
+}
+
+.modbus-register > .ant-space-compact:last-child > * {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.modbus-mode-row {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+@container (max-width: 230px) {
+  .modbus-mode-row {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+
+  .modbus-mode-row .ant-select.ant-select-outlined {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+
+  .modbus-mode-row .ant-form-item-label span {
+    letter-spacing: -0.6px;
+    white-space: nowrap;
+  }
+}

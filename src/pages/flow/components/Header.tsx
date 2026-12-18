@@ -222,7 +222,10 @@ export default () => {
   );
 
   return (
-    <Flex justify="space-between" style={{ margin: 10 }}>
+    <Flex
+      justify="space-between"
+      style={{ padding: 10, background: "#fff", boxShadow: "inset 0 -1px #d9d9d9" }}
+    >
       <Space>
         <SelectWork />
         <Dropdown

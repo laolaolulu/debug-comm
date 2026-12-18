@@ -8,6 +8,7 @@
   "flow.stepPar.taskDescription": "Task Description",
   "flow.stepPar.taskInfo": "Task Info",
   "flow.stepPar.taskName": "Task Name",
+  "flow.stepPar.title": "Properties",
   "menu.designer": "Designer",
   "menu.workbench": "Workbench",
   "node.type.DisInputStep": "Send Data",

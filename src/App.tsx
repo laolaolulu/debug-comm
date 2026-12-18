@@ -49,7 +49,7 @@ function AppContent() {
 
   return (
     <Layout>
-      <Header style={{ display: "flex", alignItems: "center" }}>
+      <Header style={{ display: "flex", alignItems: "center", boxShadow: "inset 0 -1px #f0f0f0" }}>
         <Menu
           theme="light"
           mode="horizontal"
@@ -59,7 +59,7 @@ function AppContent() {
               handleTabChange(key);
             }
           }}
-          style={{ flex: 1, minWidth: 0 }}
+          style={{ flex: 1, minWidth: 0, background: "transparent", borderBottomColor: "transparent" }}
           items={[
             {
               key: "workbench",

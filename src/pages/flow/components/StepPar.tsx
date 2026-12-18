@@ -1,5 +1,5 @@
 import { ProForm, ProFormText, ProFormTextArea, type ProFormProps } from '@ant-design/pro-components';
-import { DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, RightOutlined } from '@ant-design/icons';
 import { useReactFlow } from '@xyflow/react';
 import { Button, Flex, Typography } from 'antd';
 import type { ComponentType } from 'react';
@@ -19,43 +19,55 @@ export default function StepPar() {
   const selected = select.nodes.filter(node => node.selected);
 
   return (
-    <div key={select.id + ":" + formRevision} style={{ overflow: 'auto', height: 'calc(100vh - 100px)' }}>
-      <Flex justify="space-between" style={{ marginBlock: 15 }}>
+    <div className="step-properties" key={select.id + ":" + formRevision}>
+      <Flex className="properties-heading" justify="space-between" align="center">
         <Typography.Text strong>
-          <FormattedMessage id="flow.stepPar.taskInfo" defaultMessage="任务信息" />
+          <FormattedMessage id="flow.stepPar.title" defaultMessage="属性配置" />
         </Typography.Text>
-        <FormattedMessage id="flow.stepPar.selectedCount" defaultMessage="选中 {count} 个" values={{ count: selected.length }} />
+        <Typography.Text type="secondary">
+          <FormattedMessage id="flow.stepPar.selectedCount" defaultMessage="选中 {count} 个" values={{ count: selected.length }} />
+        </Typography.Text>
       </Flex>
-      <ProForm submitter={false}
-        initialValues={{ name: select.name, description: select.description }}
-        onValuesChange={patch => setSelect({ ...select, ...patch })}>
-        <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.taskName" defaultMessage="任务名称" />} />
-        <ProFormTextArea name="description" label={<FormattedMessage id="flow.stepPar.taskDescription" defaultMessage="任务描述" />} />
-      </ProForm>
-      {selected.map(node => {
-        const NodeForm = forms[`../../../stepForms/${node.type}.jsx`] ?? ProForm;
-        return (
-          <section key={node.id}>
-            <Flex justify="space-between" align="center" style={{ marginBlock: 15 }}>
-              <Typography.Text strong>
-                <FormattedMessage {...nodeType[node.type as keyof typeof nodeType]} />
-              </Typography.Text>
-              <Button danger type="text" icon={<DeleteOutlined />}
-                onClick={() => deleteElements({ nodes: [{ id: node.id }] })} />
-            </Flex>
-            <NodeForm submitter={false} initialValues={node.data}
-              onValuesChange={(_, values) => setSelect({
-                ...select,
-                nodes: select.nodes.map(item => item.id === node.id
-                  ? { ...item, data: { ...item.data, ...values } }
-                  : item),
-              })}>
-              <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.nodeName" defaultMessage="节点名称" />} />
-              <ProFormTextArea name="description" label={<FormattedMessage id="flow.stepPar.nodeDescription" defaultMessage="节点描述" />} />
-            </NodeForm>
-          </section>
-        );
-      })}
+      <div className="properties-body">
+        <details className="property-card" open={!selected.length}>
+          <summary className="property-title">
+            <Typography.Text strong>
+              <FormattedMessage id="flow.stepPar.taskInfo" defaultMessage="任务信息" />
+            </Typography.Text>
+            <RightOutlined />
+          </summary>
+          <ProForm submitter={false}
+            initialValues={{ name: select.name, description: select.description }}
+            onValuesChange={patch => setSelect({ ...select, ...patch })}>
+            <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.taskName" defaultMessage="任务名称" />} />
+            <ProFormTextArea fieldProps={{ autoSize: { minRows: 2, maxRows: 4 } }} name="description" label={<FormattedMessage id="flow.stepPar.taskDescription" defaultMessage="任务描述" />} />
+          </ProForm>
+        </details>
+        {selected.map(node => {
+          const NodeForm = forms[`../../../stepForms/${node.type}.jsx`] ?? ProForm;
+          return (
+            <section className="property-card" key={node.id}>
+              <Flex className="property-title" justify="space-between" align="center">
+                <Typography.Text strong>
+                  <FormattedMessage {...nodeType[node.type as keyof typeof nodeType]} />
+                </Typography.Text>
+                <Button danger size="small" type="text" icon={<DeleteOutlined />}
+                  onClick={() => deleteElements({ nodes: [{ id: node.id }] })} />
+              </Flex>
+              <NodeForm submitter={false} initialValues={node.data}
+                onValuesChange={(_, values) => setSelect({
+                  ...select,
+                  nodes: select.nodes.map(item => item.id === node.id
+                    ? { ...item, data: { ...item.data, ...values } }
+                    : item),
+                })}>
+                <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.nodeName" defaultMessage="节点名称" />} />
+                <ProFormTextArea fieldProps={{ autoSize: { minRows: 2, maxRows: 4 } }} name="description" label={<FormattedMessage id="flow.stepPar.nodeDescription" defaultMessage="节点描述" />} />
+              </NodeForm>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

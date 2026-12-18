@@ -58,3 +58,81 @@
 .ant-pro-form-group-title + div {
   margin: 10px;
 }
+
+.step-properties {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100px);
+  container-type: inline-size;
+}
+
+.properties-heading {
+  padding: 15px 15px 13px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.properties-body {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 13px 10px;
+}
+
+.property-card {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px #00000008, 0 2px 8px #0000000f;
+}
+
+.property-card + .property-card {
+  margin-top: 10px;
+}
+
+.property-title {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+summary.property-title {
+  cursor: pointer;
+}
+
+.property-title .anticon-right {
+  font-size: 12px;
+  color: #888;
+  transition: transform 0.15s;
+}
+
+details[open] > .property-title .anticon-right {
+  transform: rotate(90deg);
+}
+
+.property-card > .ant-form {
+  border-top: 1px solid #eee;
+  padding: 10px 10px 0;
+}
+
+.step-properties .property-card .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.step-properties .property-card .ant-form-item-label {
+  padding-bottom: 4px;
+}
+
+.step-properties .property-card .ant-form-item-label > label {
+  font-size: 13px;
+  color: #505865;
+}
+
+@container (max-width: 230px) {
+  .properties-body { padding-inline: 6px; }
+  .property-card > .ant-form { padding-inline: 6px; }
+  .properties-heading { padding-inline: 10px; }
+}

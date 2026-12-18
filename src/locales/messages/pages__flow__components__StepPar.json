@@ -1,17 +1,17 @@
 [
   {
-    "id": "flow.stepPar.taskInfo",
-    "defaultMessage": "任务信息",
+    "id": "flow.stepPar.title",
+    "defaultMessage": "属性配置",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
       "line": 25,
       "column": 10,
-      "index": 1061
+      "index": 1062
     },
     "end": {
       "line": 25,
-      "column": 79,
-      "index": 1130
+      "column": 76,
+      "index": 1128
     }
   },
   {
@@ -19,14 +19,29 @@
     "defaultMessage": "选中 {count} 个",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 27,
-      "column": 8,
-      "index": 1168
+      "line": 28,
+      "column": 10,
+      "index": 1212
     },
     "end": {
-      "line": 27,
-      "column": 126,
-      "index": 1286
+      "line": 28,
+      "column": 128,
+      "index": 1330
+    }
+  },
+  {
+    "id": "flow.stepPar.taskInfo",
+    "defaultMessage": "任务信息",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
+    "start": {
+      "line": 35,
+      "column": 14,
+      "index": 1585
+    },
+    "end": {
+      "line": 35,
+      "column": 83,
+      "index": 1654
     }
   },
   {
@@ -34,14 +49,14 @@
     "defaultMessage": "任务名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 32,
-      "column": 40,
-      "index": 1528
+      "line": 42,
+      "column": 44,
+      "index": 1982
     },
     "end": {
-      "line": 32,
-      "column": 109,
-      "index": 1597
+      "line": 42,
+      "column": 113,
+      "index": 2051
     }
   },
   {
@@ -49,14 +64,14 @@
     "defaultMessage": "任务描述",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 33,
-      "column": 51,
-      "index": 1654
+      "line": 43,
+      "column": 109,
+      "index": 2166
     },
     "end": {
-      "line": 33,
-      "column": 127,
-      "index": 1730
+      "line": 43,
+      "column": 185,
+      "index": 2242
     }
   },
   {
@@ -64,14 +79,14 @@
     "defaultMessage": "节点名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 53,
-      "column": 46,
-      "index": 2724
+      "line": 64,
+      "column": 48,
+      "index": 3336
     },
     "end": {
-      "line": 53,
-      "column": 115,
-      "index": 2793
+      "line": 64,
+      "column": 117,
+      "index": 3405
     }
   },
   {
@@ -79,14 +94,14 @@
     "defaultMessage": "节点描述",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 54,
-      "column": 57,
-      "index": 2856
+      "line": 65,
+      "column": 113,
+      "index": 3524
     },
     "end": {
-      "line": 54,
-      "column": 133,
-      "index": 2932
+      "line": 65,
+      "column": 189,
+      "index": 3600
     }
   }
 ]
