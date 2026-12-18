@@ -17,15 +17,42 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@container (max-width: 230px) {
+.modbus-timing {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 4px;
+}
+
+.modbus-timing .ant-input-number {
+  padding-inline: 0;
+}
+
+.modbus-timing .ant-input-number-input {
+  padding-inline: 2px;
+  text-align: center;
+}
+
+.modbus-timing .ant-form-item-label > label {
+  padding: 0;
+}
+
+@container (max-width: 280px) {
+  .modbus-timing .ant-input-number-input {
+    padding-inline: 0;
+    font-size: 12px;
+  }
+
   .modbus-mode-row .ant-select.ant-select-outlined {
     padding-inline: 5px;
     font-size: 12px;
   }
 
-  .modbus-mode-row .ant-form-item-label span {
-    letter-spacing: -0.6px;
-    white-space: nowrap;
+  .modbus-mode-row .ant-form-item-label > label {
+    font-size: 12px;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -36,3 +63,35 @@
 .modbus-register > .ant-space-compact:last-child > :last-child input:not(:placeholder-shown) {
   text-align: right;
 }
+
+.modbus-register-row .modbus-register-handle.ant-btn {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 47px;
+  padding: 0;
+  color: #888;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.modbus-register-grip {
+  display: block;
+  width: 12px;
+  height: 36px;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 6px 6px;
+}
+
+.modbus-register-row {
+  position: relative;
+  margin-bottom: 12px;
+  border-radius: 5px;
+}
+
+.modbus-register-row.is-dragging {
+  z-index: 2;
+  background: var(--ant-color-bg-container, #fff);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 14%);
+}
+
+body:has(.modbus-register-row.is-dragging) * { cursor: move !important; }

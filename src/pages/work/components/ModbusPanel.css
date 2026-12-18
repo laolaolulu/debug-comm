@@ -1,0 +1,47 @@
+.modbus-panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 10px);
+  margin: 0 10px 10px;
+  padding: 10px 12px;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.modbus-panel table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.modbus-panel th, .modbus-panel td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.modbus-panel th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f6f8fa;
+  font-weight: 500;
+}
+
+.modbus-panel tbody tr:hover { background: #f0f7ff; }
+.modbus-panel tr > :last-child {
+  box-sizing: border-box;
+  width: 100px;
+  max-width: 100px;
+}
+
+.modbus-panel td:last-child > :is(.ant-switch, .ant-input) {
+  width: 100%;
+  max-width: 100%;
+}
+.modbus-panel input { text-align: right; }

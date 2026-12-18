@@ -10,11 +10,13 @@ import {
   NodeChange,
   Position,
   ReactFlow,
+  useReactFlow,
+  useStore,
   addEdge,
   applyEdgeChanges,
   applyNodeChanges,
 } from "@xyflow/react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { nodeType } from "..";
 import { useIntl } from "react-intl";
@@ -41,6 +43,16 @@ const StepNode = ({ type, data }: NodeProps<WorkflowNode>) => {
 
 export default () => {
   const { select, setSelect } = useWorkflowStore();
+  const { fitView } = useReactFlow();
+  const width = useStore(state => state.width);
+  const height = useStore(state => state.height);
+
+  // 窗口或分栏调整结束后重新适配画布，不改变节点坐标。
+  useEffect(() => {
+    if (!width || !height) return;
+    const timer = window.setTimeout(() => void fitView(), 100);
+    return () => window.clearTimeout(timer);
+  }, [width, height, fitView, select.id]);
 
   // 删除节点和连线会连续触发回调，保留前一次更新。
   const onNodesChange = useCallback(
@@ -102,6 +114,7 @@ export default () => {
       onConnect={onConnect}
       deleteKeyCode={["Backspace", "Delete"]}
       fitView
+      minZoom={0.05}
       colorMode="light"
       defaultEdgeOptions={{
         markerEnd: {

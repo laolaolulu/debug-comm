@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { usePanelLayout } from '../../models/panelLayout';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -43,24 +44,44 @@ export const nodeType = defineMessages({
 // 恢复上次拖动后的面板布局。
 export default () => {
   const { ready, sizes, save } = usePanelLayout('designer');
+  const [width, setWidth] = useState(window.innerWidth);
+  const [drag, setDrag] = useState<number[]>();
+  useEffect(() => {
+    const resize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   if (!ready) return null;
+
+  // 仅压缩侧栏超出最小宽度的部分，缩放窗口不覆盖拖动记录。
+  const left = Number(sizes[0] ?? 200);
+  const right = Number(sizes[2] ?? 200);
+  const min = Math.min(150, width * 0.35);
+  const scale = Math.min(1, (width * 0.7 - 2 * min) / Math.max(1, left + right - 2 * min));
   return (
-    <Flex vertical>
+    <Flex vertical style={{ height: '100%', minHeight: 0 }}>
       <Header />
       <ReactFlowProvider>
-        <Splitter onResizeEnd={save}>
+        <Splitter
+          style={{ flex: 1, minHeight: 0 }}
+          onResize={setDrag}
+          onResizeEnd={values => {
+            setDrag(undefined);
+            save(values);
+          }}
+        >
           <Splitter.Panel
-            defaultSize={sizes[0] ?? 200}
-            min={150}
+            size={drag?.[0] ?? min + (left - min) * scale}
+            min={min}
             max={300}
             style={{ overflow: 'visible', zIndex: 10 }}
           >
             <StepList />
           </Splitter.Panel>
-          <Splitter.Panel style={{ height: 'calc(100vh - 100px)' }}>
+          <Splitter.Panel min='30%'>
             <StepFlow />
           </Splitter.Panel>
-          <Splitter.Panel defaultSize={sizes[2] ?? 200} min={150} max={400}>
+          <Splitter.Panel size={drag?.[2] ?? min + (right - min) * scale} min={min} max={400}>
             <StepPar />
           </Splitter.Panel>
         </Splitter>

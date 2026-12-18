@@ -171,6 +171,13 @@ impl Workflow {
         Ok(count)
     }
 
+    /// 按工作流和节点定位运行中的实例，释放读锁后再向下发送。
+    pub fn running_step(id: &str, step_id: &str) -> Option<Arc<dyn StepRuntime>> {
+        let workflow = workflow_instances().read().ok()?.get(id)?.clone();
+        let steps = workflow.steps.read().ok()?;
+        steps.get(step_id).cloned()
+    }
+
     /// 获取当前全局注册表中的全部工作流 id。
     pub fn list_ids() -> Vec<String> {
         workflow_instances()

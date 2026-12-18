@@ -6,12 +6,12 @@
     "start": {
       "line": 88,
       "column": 10,
-      "index": 2769
+      "index": 2796
     },
     "end": {
       "line": 88,
       "column": 74,
-      "index": 2833
+      "index": 2860
     }
   },
   {
@@ -21,12 +21,12 @@
     "start": {
       "line": 91,
       "column": 10,
-      "index": 2917
+      "index": 2944
     },
     "end": {
       "line": 95,
       "column": 12,
-      "index": 3070
+      "index": 3097
     }
   }
 ]

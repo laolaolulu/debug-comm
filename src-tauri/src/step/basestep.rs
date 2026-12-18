@@ -68,7 +68,7 @@ impl BaseStep {
 }
 
 /// 所有步骤的创建、生命周期和消息能力。
-pub trait StepRuntime: Send + Sync {
+pub trait StepRuntime: std::any::Any + Send + Sync {
     /// 用已创建好的公共基类构造具体步骤实例。
     fn create(base: BaseStep) -> Result<Self, String>
     where

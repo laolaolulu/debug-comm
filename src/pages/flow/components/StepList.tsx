@@ -82,7 +82,7 @@ export default () => {
   );
 
   return (
-    <Flex vertical>
+    <Flex vertical style={{ height: '100%' }}>
       <Flex justify='space-between' style={{ margin: '15px 15px 5px 15px' }}>
         <Typography.Text strong>
           <FormattedMessage id='step.list.title' defaultMessage='工作流节点' />
@@ -104,7 +104,8 @@ export default () => {
           padding: '5px 15px 10px 10px',
           overflowX: 'hidden',
           overflowY: 'auto',
-          height: 'calc(100vh - 160px)',
+          flex: 1,
+          minHeight: 0,
           scrollbarWidth: 'thin',
         }}
       >

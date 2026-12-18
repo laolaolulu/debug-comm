@@ -4,14 +4,14 @@
     "defaultMessage": "发送数据窗口",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 13,
+      "line": 14,
       "column": 16,
-      "index": 503
+      "index": 549
     },
     "end": {
-      "line": 16,
+      "line": 17,
       "column": 3,
-      "index": 575
+      "index": 621
     }
   },
   {
@@ -19,14 +19,14 @@
     "defaultMessage": "接收数据窗口",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 17,
+      "line": 18,
       "column": 17,
-      "index": 595
+      "index": 641
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 3,
-      "index": 668
+      "index": 714
     }
   },
   {
@@ -34,14 +34,14 @@
     "defaultMessage": "串口通信",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 21,
+      "line": 22,
       "column": 18,
-      "index": 689
+      "index": 735
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 3,
-      "index": 761
+      "index": 807
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "Modbus 通信",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 25,
+      "line": 26,
       "column": 14,
-      "index": 778
+      "index": 824
     },
     "end": {
-      "line": 28,
+      "line": 29,
       "column": 3,
-      "index": 851
+      "index": 897
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "TCP 客户端",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 29,
+      "line": 30,
       "column": 17,
-      "index": 871
+      "index": 917
     },
     "end": {
-      "line": 32,
+      "line": 33,
       "column": 3,
-      "index": 945
+      "index": 991
     }
   },
   {
@@ -79,14 +79,14 @@
     "defaultMessage": "TCP 服务端",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 33,
+      "line": 34,
       "column": 17,
-      "index": 965
+      "index": 1011
     },
     "end": {
-      "line": 36,
+      "line": 37,
       "column": 3,
-      "index": 1039
+      "index": 1085
     }
   },
   {
@@ -94,14 +94,14 @@
     "defaultMessage": "JS 自动化脚本",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\index.tsx",
     "start": {
-      "line": 37,
+      "line": 38,
       "column": 18,
-      "index": 1060
+      "index": 1106
     },
     "end": {
-      "line": 40,
+      "line": 41,
       "column": 3,
-      "index": 1136
+      "index": 1182
     }
   }
 ]

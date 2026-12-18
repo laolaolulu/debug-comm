@@ -62,7 +62,10 @@ impl Visit for Fields<'_> {
     fn visit_jsx_element(&mut self, el: &JSXElement) {
         let opening = &el.opening;
         if let JSXElementName::Ident(tag) = &opening.name {
-            if tag.sym.starts_with("ProForm") && tag.sym != "ProForm" {
+            // 联动容器的 name 是依赖列表，只采集其内部表单字段。
+            if tag.sym.starts_with("ProForm")
+                && !matches!(tag.sym.as_ref(), "ProForm" | "ProFormDependency")
+            {
                 let location = self.source.span_to_string(opening.span());
                 let mut name = None;
                 let mut initial = None;

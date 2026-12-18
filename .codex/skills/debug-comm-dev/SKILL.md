@@ -20,6 +20,7 @@ description: 在 debug-comm 仓库中进行功能开发、问题修复、小范�
 
 ## 前端
 
+- 新增或调整界面时，优先使用 Ant Design（antd）现有控件及其内置属性和样式。现有控件无法满足需求时，再按需补充自定义组件或 CSS。
 - UI 放在 `src/pages`，共享工作流状态放在 `src/models`，Tauri Store 持久化通过 `src/appStore.ts`。
 - 沿用当前组件风格：函数组件、Ant Design 布局/表单/按钮、Pro Components schema form，小型局部 helper 靠近调用处。
 - 添加状态前先看现有 Zustand store 是否能承载。只持久化重启后仍需要的用户可见状态。

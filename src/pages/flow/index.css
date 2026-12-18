@@ -62,11 +62,12 @@
 .step-properties {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px);
+  height: 100%;
   container-type: inline-size;
 }
 
 .properties-heading {
+  flex-shrink: 0;
   padding: 15px 15px 13px;
   border-bottom: 1px solid #e8e8e8;
 }

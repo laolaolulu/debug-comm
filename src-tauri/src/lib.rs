@@ -15,6 +15,30 @@ fn start_workflow(
     workflow.run()
 }
 
+/// 将工作台修改提交给指定的运行中 Modbus 节点。
+#[tauri::command]
+fn write_modbus_register(
+    workflow_id: String,
+    step_id: String,
+    index: usize,
+    target: serde_json::Value,
+    value: String,
+) -> Result<Vec<u8>, String> {
+    let step = Workflow::running_step(&workflow_id, &step_id)
+        .ok_or_else(|| format!("节点 {step_id} 未运行"))?;
+    let modbus = (step.as_ref() as &dyn std::any::Any)
+        .downcast_ref::<step::modbusstep::ModbusStep>()
+        .ok_or_else(|| format!("节点 {step_id} 不是 Modbus 节点"))?;
+    // 运行中编辑过模板时，防止同一行号指向不同地址或使用不同字序。
+    let params = &modbus.base.node.data.params;
+    if target["register"] != params["registers"][index]
+        || ["mode", "slave_id", "endian", "word_order"].iter().any(|key| target[*key] != params[*key])
+    {
+        return Err(format!("节点 {step_id} 的配置已变化，请重新启动工作流"));
+    }
+    modbus.write_register(index, value.trim())
+}
+
 /// 停止工作流。
 #[tauri::command]
 fn stop_workflow(id: &str) -> Result<(), String> {
@@ -56,6 +80,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             start_workflow,
+            write_modbus_register,
             stop_workflow,
             get_workflow_ids,
             get_serial_ports,
