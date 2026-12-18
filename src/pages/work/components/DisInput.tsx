@@ -1,4 +1,5 @@
 import { usePanelLayout } from '../../../models/panelLayout';
+import { usePanelMode, type PanelMode } from '../../../models/panelMode';
 import { ClearOutlined, SendOutlined } from '@ant-design/icons';
 import { emit } from '@tauri-apps/api/event';
 import {
@@ -23,7 +24,6 @@ const textDecoder = new TextDecoder();
 export const payloadToBytes = (value: string | number[]): Uint8Array =>
   typeof value === 'string' ? textEncoder.encode(value) : new Uint8Array(value);
 
-type InputMode = 'utf-8' | 'hex';
 
 const HEX_SEPARATOR_PATTERN = /[\s,;:\-_]/g;
 const HEX_ALLOWED_PATTERN = /[^0-9a-fA-F\s,;:\-_]/g;
@@ -62,7 +62,7 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
   const { message } = App.useApp();
   const select = useWorkflowStore((state) => state.select);
   const intl = useIntl();
-  const [mode, setMode] = useState<InputMode>('utf-8');
+  const [mode, setMode] = usePanelMode(select.id, node.id);
   const [value, setValue] = useState('');
   const appendMessage = useMsgStore((state) => state.appendMessage);
   const clearStep = useMsgStore((state) => state.clearStep);
@@ -84,7 +84,9 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
       ),
   };
 
-  const switchMode = (next: InputMode) => {
+  if (!mode) return null;
+
+  const switchMode = (next: PanelMode) => {
     if (next === mode) {
       return;
     }
@@ -147,7 +149,7 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
           <Segmented
             value={mode}
             options={['utf-8', 'hex']}
-            onChange={(next) => switchMode(next as InputMode)}
+            onChange={switchMode}
           />
           <Button
             icon={<ClearOutlined />}
@@ -231,7 +233,7 @@ export default () => {
     <Splitter key={layoutKey} onResizeEnd={save} style={{ height: '100%' }}>
       {nodes.map((node, index) => (
         <Splitter.Panel key={node.id} defaultSize={sizes[index]}>
-          <InputPanel node={node} />
+          <InputPanel key={select.id} node={node} />
         </Splitter.Panel>
       ))}
     </Splitter>

@@ -1,7 +1,7 @@
 import { ProForm, ProFormText, ProFormTextArea, type ProFormProps } from '@ant-design/pro-components';
 import { DeleteOutlined, RightOutlined } from '@ant-design/icons';
 import { useReactFlow } from '@xyflow/react';
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex, Tag, Typography } from 'antd';
 import type { ComponentType } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { nodeType } from '..';
@@ -34,6 +34,9 @@ export default function StepPar() {
             <Typography.Text strong>
               <FormattedMessage id="flow.stepPar.taskInfo" defaultMessage="任务信息" />
             </Typography.Text>
+            {select.name?.trim() && (
+              <Tag className="task-name-tag" title={select.name}>{select.name}</Tag>
+            )}
             <RightOutlined />
           </summary>
           <ProForm autoFocusFirstInput={false} submitter={false}

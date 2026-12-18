@@ -76,10 +76,8 @@
 }
 
 .modbus-register-grip {
-  display: block;
-  width: 12px;
-  height: 36px;
-  background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 6px 6px;
+  font-size: 16px;
+  transform: scaleY(1.25);
 }
 
 .modbus-register-row {

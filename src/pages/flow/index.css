@@ -102,6 +102,21 @@
 
 summary.property-title {
   cursor: pointer;
+  gap: 8px;
+}
+
+summary.property-title > .ant-typography {
+  flex-shrink: 0;
+}
+
+summary.property-title .task-name-tag {
+  display: block;
+  min-width: 0;
+  margin-inline: auto 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: inherit;
 }
 
 .property-title .anticon-right {

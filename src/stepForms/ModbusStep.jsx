@@ -5,7 +5,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Button, Flex, Form, Space } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { HolderOutlined, PlusOutlined } from '@ant-design/icons';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ProForm,
@@ -43,7 +43,7 @@ function SortableRegister({ field, fields, index, setKeys, label, children }) {
         type='text'
         size='small'
         className='modbus-register-handle'
-        icon={<span className='modbus-register-grip' aria-hidden='true' />}
+        icon={<HolderOutlined className='modbus-register-grip' />}
         {...attributes}
         {...listeners}
         aria-label={label}

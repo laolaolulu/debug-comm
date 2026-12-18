@@ -1,5 +1,6 @@
 import ModbusPanel from "./ModbusPanel";
 import { usePanelLayout } from '../../../models/panelLayout';
+import { usePanelMode } from '../../../models/panelMode';
 import { ClearOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -11,7 +12,7 @@ import {
   Typography,
 } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { FormattedMessage } from "react-intl";
 import { useMsgStore } from "../../../models/msgstore";
 import { useWorkflowStore } from "../../../models/workflow";
@@ -52,7 +53,7 @@ const OutputPanel = ({
   workflow: Workflow;
 }) => {
   const listRef = useRef<HTMLDivElement | null>(null);
-  const [mode, setMode] = useState<string>("utf-8");
+  const [mode, setMode] = usePanelMode(workflow.id, node.id);
   const { msgdata, clearStep } = useMsgStore();
 
   const { items, sendStepIdSet, nodeNameById } = useMemo(() => {
@@ -86,7 +87,9 @@ const OutputPanel = ({
         list.scrollTop = list.scrollHeight;
       }
     });
-  }, [items.length]);
+  }, [items.length, mode !== undefined]);
+
+  if (!mode) return null;
 
   return (
     <div
@@ -114,7 +117,7 @@ const OutputPanel = ({
           <Segmented
             value={mode}
             options={["utf-8", "hex"]}
-            onChange={(next) => setMode(next)}
+            onChange={setMode}
           />
           <Button
             icon={<ClearOutlined />}
