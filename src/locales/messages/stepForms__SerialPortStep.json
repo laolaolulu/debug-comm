@@ -1,32 +1,17 @@
 [
   {
-    "id": "step.SerialPortStep.end_flag",
-    "defaultMessage": "结束符(HEX)",
-    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
-    "start": {
-      "line": 12,
-      "column": 15,
-      "index": 426
-    },
-    "end": {
-      "line": 12,
-      "column": 95,
-      "index": 506
-    }
-  },
-  {
     "id": "step.SerialPortStep.port_name",
     "defaultMessage": "串口号",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
       "line": 17,
-      "column": 15,
-      "index": 609
+      "column": 17,
+      "index": 664
     },
     "end": {
       "line": 17,
-      "column": 91,
-      "index": 685
+      "column": 93,
+      "index": 740
     }
   },
   {
@@ -35,13 +20,13 @@
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
       "line": 23,
-      "column": 15,
-      "index": 904
+      "column": 17,
+      "index": 970
     },
     "end": {
       "line": 23,
-      "column": 91,
-      "index": 980
+      "column": 93,
+      "index": 1046
     }
   },
   {
@@ -49,14 +34,14 @@
     "defaultMessage": "数据位",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
-      "line": 28,
-      "column": 15,
-      "index": 1084
+      "line": 43,
+      "column": 17,
+      "index": 1948
     },
     "end": {
-      "line": 28,
-      "column": 91,
-      "index": 1160
+      "line": 43,
+      "column": 93,
+      "index": 2024
     }
   },
   {
@@ -64,14 +49,14 @@
     "defaultMessage": "停止位",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
-      "line": 33,
-      "column": 15,
-      "index": 1261
+      "line": 51,
+      "column": 17,
+      "index": 2308
     },
     "end": {
-      "line": 33,
-      "column": 91,
-      "index": 1337
+      "line": 51,
+      "column": 93,
+      "index": 2384
     }
   },
   {
@@ -79,14 +64,14 @@
     "defaultMessage": "校验位",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
-      "line": 38,
-      "column": 15,
-      "index": 1436
+      "line": 57,
+      "column": 17,
+      "index": 2559
     },
     "end": {
-      "line": 38,
-      "column": 88,
-      "index": 1509
+      "line": 57,
+      "column": 90,
+      "index": 2632
     }
   },
   {
@@ -94,14 +79,29 @@
     "defaultMessage": "控制流",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
     "start": {
-      "line": 44,
-      "column": 15,
-      "index": 1687
+      "line": 66,
+      "column": 17,
+      "index": 3001
     },
     "end": {
-      "line": 44,
-      "column": 94,
-      "index": 1766
+      "line": 66,
+      "column": 96,
+      "index": 3080
+    }
+  },
+  {
+    "id": "step.SerialPortStep.end_flag",
+    "defaultMessage": "结束符(HEX)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 72,
+      "column": 17,
+      "index": 3282
+    },
+    "end": {
+      "line": 72,
+      "column": 97,
+      "index": 3362
     }
   }
 ]

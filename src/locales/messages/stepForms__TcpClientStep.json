@@ -1,32 +1,17 @@
 [
   {
-    "id": "step.TcpClientStep.end_flag",
-    "defaultMessage": "结束符(HEX)",
-    "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpClientStep.jsx",
-    "start": {
-      "line": 11,
-      "column": 15,
-      "index": 362
-    },
-    "end": {
-      "line": 11,
-      "column": 94,
-      "index": 441
-    }
-  },
-  {
     "id": "step.TcpClientStep.host",
     "defaultMessage": "服务IP地址",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpClientStep.jsx",
     "start": {
-      "line": 16,
+      "line": 11,
       "column": 15,
-      "index": 537
+      "index": 358
     },
     "end": {
-      "line": 16,
+      "line": 11,
       "column": 88,
-      "index": 610
+      "index": 431
     }
   },
   {
@@ -34,14 +19,29 @@
     "defaultMessage": "服务端口",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpClientStep.jsx",
     "start": {
-      "line": 21,
-      "column": 15,
-      "index": 716
+      "line": 17,
+      "column": 17,
+      "index": 642
     },
     "end": {
-      "line": 21,
-      "column": 86,
-      "index": 787
+      "line": 17,
+      "column": 88,
+      "index": 713
+    }
+  },
+  {
+    "id": "step.TcpClientStep.end_flag",
+    "defaultMessage": "结束符(HEX)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpClientStep.jsx",
+    "start": {
+      "line": 22,
+      "column": 17,
+      "index": 824
+    },
+    "end": {
+      "line": 22,
+      "column": 96,
+      "index": 903
     }
   }
 ]

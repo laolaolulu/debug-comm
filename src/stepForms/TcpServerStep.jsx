@@ -7,20 +7,22 @@ export default function TcpServerStepForm({ children, ...props }) {
     <ProForm {...props} submitter={false}>
       {children}
       <ProFormText
-        name="end_flag"
-        label={<FormattedMessage id="step.TcpServerStep.end_flag" defaultMessage="结束符(HEX)" />}
-        initialValue={""}
-      />
-      <ProFormText
         name="bind_addr"
         label={<FormattedMessage id="step.TcpServerStep.bind_addr" defaultMessage="监听IP地址" />}
         initialValue={"0.0.0.0"}
       />
-      <ProFormDigit
-        name="port"
-        label={<FormattedMessage id="step.TcpServerStep.port" defaultMessage="监听端口" />}
-        initialValue={502}
-      />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
+        <ProFormDigit
+          name="port"
+          label={<FormattedMessage id="step.TcpServerStep.port" defaultMessage="监听端口" />}
+          initialValue={502}
+        />
+        <ProFormText
+          name="end_flag"
+          label={<FormattedMessage id="step.TcpServerStep.end_flag" defaultMessage="结束符(HEX)" />}
+          initialValue={""}
+        />
+      </div>
     </ProForm>
   );
 }
