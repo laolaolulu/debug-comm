@@ -31,6 +31,14 @@ fn get_workflow_ids() -> Vec<String> {
     Workflow::list_ids()
 }
 
+/// 打开串口表单时读取当前设备列表。
+#[tauri::command]
+fn get_serial_ports() -> Result<Vec<String>, String> {
+    serialport::available_ports()
+        .map(|ports| ports.into_iter().map(|port| port.port_name).collect())
+        .map_err(|err| format!("get_serial_ports failed: {err}"))
+}
+
 /// 获取所有可创建步骤。
 #[tauri::command]
 fn get_step_manifests() -> Vec<StepManifest> {
@@ -50,6 +58,7 @@ pub fn run() {
             start_workflow,
             stop_workflow,
             get_workflow_ids,
+            get_serial_ports,
             get_step_manifests
         ])
         .run(tauri::generate_context!())

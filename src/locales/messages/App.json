@@ -1,32 +1,47 @@
 [
   {
-    "id": "menu.workbench",
-    "defaultMessage": "工作台",
-    "file": "E:\\lipeng\\debug-com\\src\\App.tsx",
+    "id": "save.warning",
+    "defaultMessage": "请先保存，或者放弃重置",
+    "file": "D:\\project\\debug-comm\\src\\App.tsx",
     "start": {
-      "line": 51,
-      "column": 16,
-      "index": 1416
+      "line": 39,
+      "column": 10,
+      "index": 1130
     },
     "end": {
-      "line": 51,
+      "line": 42,
+      "column": 12,
+      "index": 1234
+    }
+  },
+  {
+    "id": "menu.workbench",
+    "defaultMessage": "工作台",
+    "file": "D:\\project\\debug-comm\\src\\App.tsx",
+    "start": {
+      "line": 68,
+      "column": 16,
+      "index": 1875
+    },
+    "end": {
+      "line": 68,
       "column": 77,
-      "index": 1477
+      "index": 1936
     }
   },
   {
     "id": "menu.designer",
     "defaultMessage": "设计器",
-    "file": "E:\\lipeng\\debug-com\\src\\App.tsx",
+    "file": "D:\\project\\debug-comm\\src\\App.tsx",
     "start": {
-      "line": 58,
+      "line": 75,
       "column": 16,
-      "index": 1635
+      "index": 2101
     },
     "end": {
-      "line": 58,
+      "line": 75,
       "column": 76,
-      "index": 1695
+      "index": 2161
     }
   }
 ]

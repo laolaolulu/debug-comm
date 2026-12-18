@@ -1,0 +1,107 @@
+[
+  {
+    "id": "step.SerialPortStep.end_flag",
+    "defaultMessage": "结束符(HEX)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 12,
+      "column": 15,
+      "index": 426
+    },
+    "end": {
+      "line": 12,
+      "column": 95,
+      "index": 506
+    }
+  },
+  {
+    "id": "step.SerialPortStep.port_name",
+    "defaultMessage": "串口号",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 17,
+      "column": 15,
+      "index": 609
+    },
+    "end": {
+      "line": 17,
+      "column": 91,
+      "index": 685
+    }
+  },
+  {
+    "id": "step.SerialPortStep.baud_rate",
+    "defaultMessage": "波特率",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 23,
+      "column": 15,
+      "index": 904
+    },
+    "end": {
+      "line": 23,
+      "column": 91,
+      "index": 980
+    }
+  },
+  {
+    "id": "step.SerialPortStep.data_bits",
+    "defaultMessage": "数据位",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 28,
+      "column": 15,
+      "index": 1084
+    },
+    "end": {
+      "line": 28,
+      "column": 91,
+      "index": 1160
+    }
+  },
+  {
+    "id": "step.SerialPortStep.stop_bits",
+    "defaultMessage": "停止位",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 33,
+      "column": 15,
+      "index": 1261
+    },
+    "end": {
+      "line": 33,
+      "column": 91,
+      "index": 1337
+    }
+  },
+  {
+    "id": "step.SerialPortStep.parity",
+    "defaultMessage": "校验位",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 38,
+      "column": 15,
+      "index": 1436
+    },
+    "end": {
+      "line": 38,
+      "column": 88,
+      "index": 1509
+    }
+  },
+  {
+    "id": "step.SerialPortStep.flow_control",
+    "defaultMessage": "控制流",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\SerialPortStep.jsx",
+    "start": {
+      "line": 44,
+      "column": 15,
+      "index": 1687
+    },
+    "end": {
+      "line": 44,
+      "column": 94,
+      "index": 1766
+    }
+  }
+]

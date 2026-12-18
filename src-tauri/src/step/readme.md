@@ -93,18 +93,12 @@ disinputstep -> serialportstep -> disoutputstep
 
 ### `WorkflowNodeData`
 
-节点业务数据，当前设计倾向于包含：
+节点名称和说明使用 `name`、`description`。其他参数直接使用 ProForm 字段名，例如 `data.port`，运行面板文件不保存表单源码。
 
-- `name`：节点显示名称，前端可修改。
-- `description`：节点说明，前端可修改。
-- `columns`：参数表单定义，对齐前端 `ProFormColumnsType[]`。
-- `extra`：保留其他扩展字段。
-
-`WorkflowNodeData::parse<T>` 负责将通用节点 data 转换成具体步骤参数：
-
-- 从 `columns` 中递归读取 `dataIndex` 和 `initialValue`。
-- 合并节点 data 中的扩展字段。
-- 步骤通过 `BaseStepContext` 直接读取节点参数。
+- 在 `src/stepForms/<节点类型>.jsx` 编写 ProForm。组件接收公共字段 children 和表单 props。Vite 按文件名注册，Rust 清单使用 include_str! 引入同一文件。
+- 构建时 SWC 提取静态字段名、JSON 字面量 initialValue 和必填标记。异步选项由前端获取，ProFormList 作为一个数组读取。
+- 拖入节点时复制初始参数。旧文件缺少参数时沿用当前默认值，显式的 0、false 和空列表优先。
+- 运行前校验必填项，具体步骤通过 `base.get_data("port")` 读取参数。
 
 ## 文件说明
 

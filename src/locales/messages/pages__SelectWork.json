@@ -2,16 +2,16 @@
   {
     "id": "save.warning",
     "defaultMessage": "请先保存，或者放弃重置",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\SelectWork.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\SelectWork.tsx",
     "start": {
-      "line": 33,
+      "line": 31,
       "column": 14,
-      "index": 893
+      "index": 1028
     },
     "end": {
-      "line": 36,
+      "line": 34,
       "column": 16,
-      "index": 1006
+      "index": 1144
     }
   }
 ]

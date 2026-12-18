@@ -1,38 +1,29 @@
-use crate::step::basestep::{BaseStep, BaseStepContext, StepManifestProvider};
+use crate::step::model::form_spec;
+use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
-    current_time_millis, StepManifest, StepManifestData, StepMsg, WorkflowNode,
-    WorkflowStepMessagePayload,
+    current_time_millis, StepManifest, StepManifestData, StepMsg, WorkflowStepMessagePayload,
 };
-use crate::step::workflow::Workflow;
 use serde_json::Value;
-use std::sync::{Arc, Weak};
 use tauri::Emitter;
 
 pub struct DisOutputStep {
-    context: BaseStepContext,
+    base: BaseStep,
 }
 
-impl DisOutputStep {
+impl StepRuntime for DisOutputStep {
     /// 创建接收数据窗口步骤。
-    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
-        Ok(Arc::new(Self {
-            context: BaseStepContext::new(node, workflow),
-        }))
+    fn create(base: BaseStep) -> Result<Self, String> {
+        Ok(Self { base })
     }
-}
 
-impl BaseStep for DisOutputStep {
     /// 接收下级上行消息并推送到前端。
     fn read_down(&self, step_msg: &StepMsg<Value>) {
-        let Some(app) = self.context.app() else {
-            return;
-        };
-        let Ok(workflow) = self.context.workflow() else {
+        let Some(app) = self.base.workflow.app.clone() else {
             return;
         };
         let payload = WorkflowStepMessagePayload {
-            taskId: &workflow.definition.id,
-            stepId: &self.context.node.id,
+            taskId: &self.base.workflow.definition.id,
+            stepId: &self.base.node.id,
             stepBy: &step_msg.step_id,
             msg: &step_msg.msg,
             time: current_time_millis(),
@@ -43,13 +34,15 @@ impl BaseStep for DisOutputStep {
 
 impl StepManifestProvider for DisOutputStep {
     /// 返回接收数据窗口步骤元数据。
+    /// 绑定节点表单和编译时提取的初始参数。
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "DisOutputStep".into(),
+            form: include_str!("../../../src/stepForms/DisOutputStep.jsx"),
             data: StepManifestData {
                 name: "接收数据窗口".into(),
                 description: "读取下级消息并推送给前端显示".into(),
-                columns: vec![],
+                params: form_spec("DisOutputStep").defaults.clone(),
             },
         }
     }

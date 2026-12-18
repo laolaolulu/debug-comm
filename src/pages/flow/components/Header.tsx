@@ -32,8 +32,7 @@ export default () => {
   const { message, modal } = App.useApp();
   const {
     select,
-    workflows,
-    setSelect,
+    reset,
     createWorkflow,
     importWorkflow,
     save,
@@ -127,10 +126,7 @@ export default () => {
         disabled: !isChange,
         label: <FormattedMessage id="step.save.reset" defaultMessage="重置" />,
         onClick: () => {
-          const saved = workflows.find((w) => w.id === select.id);
-          if (saved) {
-            setSelect(saved);
-          }
+          reset();
           message.success(
             <FormattedMessage
               id="step.save.resetSuccess"
@@ -179,7 +175,7 @@ export default () => {
         },
       },
     ],
-    [select, workflows, isChange, setSelect, remove, message, modal],
+    [select, isChange, reset, remove, message, modal],
   );
   const createitems: MenuProps["items"] = useMemo(
     () => [

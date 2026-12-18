@@ -1,287 +1,257 @@
 [
   {
-    "id": "flow.header.importSuccess",
-    "defaultMessage": "文件【{name}】导入成功",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "id": "flow.header.invalidJsonFile",
+    "defaultMessage": "文件【{name}】非json格式,已忽略",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 79,
-      "column": 18,
-      "index": 2626
+      "line": 47,
+      "column": 10,
+      "index": 1065
     },
     "end": {
-      "line": 82,
-      "column": 19,
-      "index": 2757
+      "line": 51,
+      "column": 12,
+      "index": 1236
     }
   },
   {
-    "id": "flow.header.invalidWorkflowFile",
-    "defaultMessage": "文件内容不是有效的工作流格式",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "id": "flow.header.importSuccess",
+    "defaultMessage": "文件【{name}】导入成功",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 88,
-      "column": 35,
-      "index": 2925
+      "line": 61,
+      "column": 10,
+      "index": 1498
     },
     "end": {
-      "line": 91,
-      "column": 17,
-      "index": 3056
+      "line": 65,
+      "column": 12,
+      "index": 1664
     }
   },
   {
     "id": "flow.header.parseError",
     "defaultMessage": "文件解析失败",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 96,
-      "column": 33,
-      "index": 3175
+      "line": 69,
+      "column": 10,
+      "index": 1738
     },
     "end": {
-      "line": 99,
-      "column": 15,
-      "index": 3283
-    }
-  },
-  {
-    "id": "flow.header.invalidJsonFile",
-    "defaultMessage": "文件【{name}】非json格式,已忽略",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
-    "start": {
-      "line": 107,
+      "line": 72,
       "column": 12,
-      "index": 3445
-    },
-    "end": {
-      "line": 110,
-      "column": 13,
-      "index": 3567
+      "index": 1847
     }
   },
   {
     "id": "step.save.export",
     "defaultMessage": "导出",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 125,
+      "line": 87,
       "column": 15,
-      "index": 3845
+      "index": 2134
     },
     "end": {
-      "line": 125,
+      "line": 87,
       "column": 77,
-      "index": 3907
-    }
-  },
-  {
-    "id": "step.save.exportDirectory",
-    "defaultMessage": "选择导出文件夹",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
-    "start": {
-      "line": 134,
-      "column": 40,
-      "index": 4158
-    },
-    "end": {
-      "line": 137,
-      "column": 15,
-      "index": 4267
+      "index": 2196
     }
   },
   {
     "id": "step.save.exportSuccess",
     "defaultMessage": "已导出：{name}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 152,
-      "column": 16,
-      "index": 4747
+      "line": 105,
+      "column": 14,
+      "index": 2702
     },
     "end": {
-      "line": 155,
-      "column": 17,
-      "index": 4863
+      "line": 109,
+      "column": 16,
+      "index": 2876
     }
   },
   {
     "id": "step.save.exportError",
     "defaultMessage": "导出失败",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 161,
-      "column": 33,
-      "index": 5024
+      "line": 113,
+      "column": 14,
+      "index": 2966
     },
     "end": {
-      "line": 164,
-      "column": 15,
-      "index": 5126
+      "line": 116,
+      "column": 16,
+      "index": 3084
     }
   },
   {
     "id": "step.save.reset",
     "defaultMessage": "重置",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 175,
+      "line": 127,
       "column": 15,
-      "index": 5347
+      "index": 3315
     },
     "end": {
-      "line": 175,
+      "line": 127,
       "column": 76,
-      "index": 5408
+      "index": 3376
     }
   },
   {
     "id": "step.save.resetSuccess",
     "defaultMessage": "已重置：{name}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 180,
-      "column": 14,
-      "index": 5527
+      "line": 131,
+      "column": 12,
+      "index": 3465
     },
     "end": {
-      "line": 183,
-      "column": 15,
-      "index": 5636
+      "line": 135,
+      "column": 14,
+      "index": 3630
     }
   },
   {
     "id": "step.save.deleteTemplate",
     "defaultMessage": "删除模板",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 193,
+      "line": 143,
       "column": 10,
-      "index": 5812
+      "index": 3758
     },
     "end": {
-      "line": 196,
+      "line": 146,
       "column": 12,
-      "index": 5921
+      "index": 3867
     }
   },
   {
     "id": "step.save.deleteWarning",
     "defaultMessage": "删除警告",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 203,
-      "column": 38,
-      "index": 6151
+      "line": 152,
+      "column": 14,
+      "index": 4035
     },
     "end": {
-      "line": 206,
-      "column": 13,
-      "index": 6252
+      "line": 155,
+      "column": 16,
+      "index": 4155
     }
   },
   {
     "id": "step.save.deleteConfirm",
     "defaultMessage": "是否删除标签模板【{name}】",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 208,
+      "line": 158,
       "column": 14,
-      "index": 6312
+      "index": 4211
     },
     "end": {
-      "line": 211,
-      "column": 15,
-      "index": 6431
+      "line": 162,
+      "column": 16,
+      "index": 4391
     }
   },
   {
     "id": "step.save.deleteSuccess",
     "defaultMessage": "已删除：{name}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 219,
-      "column": 16,
-      "index": 6644
+      "line": 168,
+      "column": 14,
+      "index": 4528
     },
     "end": {
-      "line": 222,
-      "column": 17,
-      "index": 6763
+      "line": 172,
+      "column": 16,
+      "index": 4702
     }
   },
   {
     "id": "step.create.empty",
     "defaultMessage": "从空白页",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 237,
+      "line": 185,
       "column": 10,
-      "index": 7073
+      "index": 4951
     },
     "end": {
-      "line": 237,
+      "line": 185,
       "column": 75,
-      "index": 7138
+      "index": 5016
     }
   },
   {
     "id": "step.create.currentTemplate",
     "defaultMessage": "从当前模板",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 246,
+      "line": 194,
       "column": 10,
-      "index": 7326
+      "index": 5204
     },
     "end": {
-      "line": 249,
+      "line": 197,
       "column": 12,
-      "index": 7439
+      "index": 5317
     }
   },
   {
     "id": "step.create.importFile",
     "defaultMessage": "从文件导入",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 267,
+      "line": 212,
       "column": 12,
-      "index": 7864
+      "index": 5677
     },
     "end": {
-      "line": 270,
+      "line": 215,
       "column": 14,
-      "index": 7978
+      "index": 5791
     }
   },
   {
     "id": "step.action.new",
     "defaultMessage": "新建",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 293,
+      "line": 238,
       "column": 12,
-      "index": 8476
+      "index": 6289
     },
     "end": {
-      "line": 293,
+      "line": 238,
       "column": 73,
-      "index": 8537
+      "index": 6350
     }
   },
   {
     "id": "step.action.save",
     "defaultMessage": "保存",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\flow\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\Header.tsx",
     "start": {
-      "line": 305,
+      "line": 250,
       "column": 10,
-      "index": 8814
+      "index": 6629
     },
     "end": {
-      "line": 305,
+      "line": 250,
       "column": 72,
-      "index": 8876
+      "index": 6691
     }
   }
 ]

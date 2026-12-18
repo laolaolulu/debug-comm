@@ -45,39 +45,31 @@ pub struct WorkflowNodeData {
     pub name: String,
     /// 节点说明。
     pub description: String,
-    /// 节点参数表单定义。
-    pub columns: Vec<Value>,
     /// 节点具体参数。
     #[serde(flatten)]
     pub params: HashMap<String, Value>,
 }
 
-impl WorkflowNodeData {
-    /// 按字段名获取节点参数，实际参数优先于表单初始值。
+/// 构建时从节点 JSX 中提取的静态信息。
+#[derive(Deserialize, Default)]
+pub struct FormSpec {
+    pub defaults: HashMap<String, Value>,
+    pub required: Vec<String>,
+}
+
+/// 查找内置表单，未知节点由工作流实例化逻辑处理。
+pub fn form_spec(kind: &str) -> &'static FormSpec {
+    static FORMS: std::sync::LazyLock<HashMap<String, FormSpec>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/forms.json"))).unwrap()
+    });
+    static EMPTY: std::sync::LazyLock<FormSpec> = std::sync::LazyLock::new(FormSpec::default);
+    FORMS.get(kind).unwrap_or(&EMPTY)
+}
+
+impl WorkflowNode {
+    /// 已保存值优先，旧模板缺少的参数沿用当前表单默认值。
     pub fn value(&self, key: &str) -> Option<&Value> {
-        self.params
-            .get(key)
-            .or_else(|| Self::column_initial_value(&self.columns, key))
-    }
-
-    /// 递归读取表单字段的 initialValue。
-    fn column_initial_value<'a>(columns: &'a [Value], key: &str) -> Option<&'a Value> {
-        for column in columns {
-            let Some(column_obj) = column.as_object() else {
-                continue;
-            };
-
-            if column_obj.get("dataIndex").and_then(Value::as_str) == Some(key) {
-                return column_obj.get("initialValue");
-            }
-
-            if let Some(children) = column_obj.get("columns").and_then(Value::as_array) {
-                if let Some(value) = Self::column_initial_value(children, key) {
-                    return Some(value);
-                }
-            }
-        }
-        None
+        self.data.params.get(key).or_else(|| form_spec(&self.r#type).defaults.get(key))
     }
 }
 
@@ -146,6 +138,8 @@ pub struct StepManifest {
     /// 步骤类型。
     #[serde(rename = "type")]
     pub r#type: String,
+    /// 与前端预编译组件共用的 JSX 源文。
+    pub form: &'static str,
     /// 默认节点 data。
     pub data: StepManifestData,
 }
@@ -157,8 +151,9 @@ pub struct StepManifestData {
     pub name: String,
     /// 步骤说明。
     pub description: String,
-    /// 节点参数表单配置。
-    pub columns: Vec<Value>,
+    /// 拖入画布时直接写入业务字段。
+    #[serde(flatten)]
+    pub params: HashMap<String, Value>,
 }
 
 /// 工作流定义结构。

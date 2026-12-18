@@ -1,0 +1,182 @@
+[
+  {
+    "id": "update.checking",
+    "defaultMessage": "正在检查更新…",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 34,
+      "column": 38,
+      "index": 1162
+    },
+    "end": {
+      "line": 34,
+      "column": 90,
+      "index": 1214
+    }
+  },
+  {
+    "id": "update.none",
+    "defaultMessage": "已是最新版本",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 46,
+      "column": 42,
+      "index": 1492
+    },
+    "end": {
+      "line": 46,
+      "column": 89,
+      "index": 1539
+    }
+  },
+  {
+    "id": "update.availableTitle",
+    "defaultMessage": "发现新版本 {version}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 55,
+      "column": 36,
+      "index": 1732
+    },
+    "end": {
+      "line": 55,
+      "column": 102,
+      "index": 1798
+    }
+  },
+  {
+    "id": "update.availableContent",
+    "defaultMessage": "现在下载并安装此更新吗？",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 61,
+      "column": 36,
+      "index": 1998
+    },
+    "end": {
+      "line": 61,
+      "column": 101,
+      "index": 2063
+    }
+  },
+  {
+    "id": "update.install",
+    "defaultMessage": "安装更新",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 71,
+      "column": 37,
+      "index": 2416
+    },
+    "end": {
+      "line": 71,
+      "column": 85,
+      "index": 2464
+    }
+  },
+  {
+    "id": "update.later",
+    "defaultMessage": "稍后",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 72,
+      "column": 41,
+      "index": 2509
+    },
+    "end": {
+      "line": 72,
+      "column": 85,
+      "index": 2553
+    }
+  },
+  {
+    "id": "update.downloading",
+    "defaultMessage": "正在下载更新…",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 79,
+      "column": 42,
+      "index": 2764
+    },
+    "end": {
+      "line": 79,
+      "column": 97,
+      "index": 2819
+    }
+  },
+  {
+    "id": "update.downloadingPercent",
+    "defaultMessage": "正在下载更新 {percent}%",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 94,
+      "column": 48,
+      "index": 3353
+    },
+    "end": {
+      "line": 94,
+      "column": 120,
+      "index": 3425
+    }
+  },
+  {
+    "id": "update.installing",
+    "defaultMessage": "正在安装更新…",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 108,
+      "column": 46,
+      "index": 3871
+    },
+    "end": {
+      "line": 108,
+      "column": 100,
+      "index": 3925
+    }
+  },
+  {
+    "id": "update.installed",
+    "defaultMessage": "更新已安装，正在重启…",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 116,
+      "column": 42,
+      "index": 4123
+    },
+    "end": {
+      "line": 116,
+      "column": 99,
+      "index": 4180
+    }
+  },
+  {
+    "id": "update.checkFailed",
+    "defaultMessage": "检查更新失败：{error}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 126,
+      "column": 40,
+      "index": 4432
+    },
+    "end": {
+      "line": 126,
+      "column": 102,
+      "index": 4494
+    }
+  },
+  {
+    "id": "update.check",
+    "defaultMessage": "检查更新",
+    "file": "D:\\project\\debug-comm\\src\\pages\\RightContent.tsx",
+    "start": {
+      "line": 171,
+      "column": 34,
+      "index": 5674
+    },
+    "end": {
+      "line": 171,
+      "column": 80,
+      "index": 5720
+    }
+  }
+]

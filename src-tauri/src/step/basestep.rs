@@ -3,32 +3,19 @@ use crate::step::workflow::Workflow;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
-use std::sync::{Arc, Weak};
-use tauri::AppHandle;
+use std::sync::Arc;
 
-/// 步骤基础上下文。
+/// 步骤公共基类数据和能力。
 #[derive(Clone)]
-pub struct BaseStepContext {
+pub struct BaseStep {
     pub node: Arc<WorkflowNode>,
-    pub workflow: Weak<Workflow>,
+    pub workflow: Arc<Workflow>,
 }
 
-impl BaseStepContext {
-    /// 创建步骤上下文并保存节点参数。
-    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Self {
+impl BaseStep {
+    /// 创建步骤公共基类。
+    pub fn new(node: Arc<WorkflowNode>, workflow: Arc<Workflow>) -> Self {
         Self { node, workflow }
-    }
-
-    /// 返回 Tauri 应用句柄克隆（如有）。
-    pub fn app(&self) -> Option<AppHandle> {
-        self.workflow.upgrade()?.app.clone()
-    }
-
-    /// 获取所属工作流实例。
-    pub fn workflow(&self) -> Result<Arc<Workflow>, String> {
-        self.workflow
-            .upgrade()
-            .ok_or_else(|| format!("workflow dropped for step {}", self.node.id))
     }
 
     /// 读取步骤参数。
@@ -38,7 +25,6 @@ impl BaseStepContext {
     {
         let value = self
             .node
-            .data
             .value(key)
             .ok_or_else(|| format!("step {} missing parameter: {key}", self.node.id))?;
         serde_json::from_value(value.clone())
@@ -51,7 +37,6 @@ impl BaseStepContext {
         T: DeserializeOwned,
     {
         self.node
-            .data
             .value(key)
             .filter(|value| !value.is_null())
             .map(|value| {
@@ -66,7 +51,7 @@ impl BaseStepContext {
     where
         T: Serialize,
     {
-        self.workflow()?.publish(&self.node.id, MsgType::Down, msg)
+        self.workflow.publish(&self.node.id, MsgType::Down, msg)
     }
 
     /// 向上级步骤发布消息。
@@ -74,12 +59,34 @@ impl BaseStepContext {
     where
         T: Serialize,
     {
-        self.workflow()?.publish(&self.node.id, MsgType::Up, msg)
+        self.workflow.publish(&self.node.id, MsgType::Up, msg)
     }
 }
 
-/// 所有步骤的公共消息能力。
-pub trait BaseStep: Send + Sync {
+/// 所有步骤的创建、生命周期和消息能力。
+pub trait StepRuntime: Send + Sync {
+    /// 用已创建好的公共基类构造具体步骤实例。
+    fn create(base: BaseStep) -> Result<Self, String>
+    where
+        Self: Sized;
+
+    /// 创建步骤实例，不启动外部资源。
+    fn new(node: Arc<WorkflowNode>, workflow: Arc<Workflow>) -> Result<Arc<Self>, String>
+    where
+        Self: Sized + 'static,
+    {
+        let base = BaseStep::new(node, workflow);
+        Ok(Arc::new(Self::create(base)?))
+    }
+
+    /// 启动当前步骤持有的外部资源或后台任务。
+    fn open(&self) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// 关闭当前步骤持有的外部资源或后台任务。
+    fn close(&self) {}
+
     /// 上级消息下发到当前步骤时触发。
     fn read_up(&self, _step_msg: &StepMsg<Value>) {}
 

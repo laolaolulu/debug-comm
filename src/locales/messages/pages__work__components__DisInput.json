@@ -1,92 +1,107 @@
 [
   {
-    "id": "work.input.placeholder.text",
-    "defaultMessage": "请输入发送内容",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
-    "start": {
-      "line": 67,
-      "column": 33,
-      "index": 1694
-    },
-    "end": {
-      "line": 70,
-      "column": 15,
-      "index": 1805
-    }
-  },
-  {
     "id": "work.input.error.hexOddLength",
     "defaultMessage": "HEX 长度必须是偶数",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
     "start": {
-      "line": 104,
-      "column": 56,
-      "index": 2892
+      "line": 72,
+      "column": 34,
+      "index": 2357
     },
     "end": {
-      "line": 107,
-      "column": 27,
-      "index": 3045
+      "line": 75,
+      "column": 5,
+      "index": 2447
     }
   },
   {
     "id": "work.input.error.invalidHexByte",
     "defaultMessage": "非法 HEX 字节：{part}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
     "start": {
-      "line": 110,
-      "column": 30,
-      "index": 3175
+      "line": 78,
+      "column": 8,
+      "index": 2522
     },
     "end": {
-      "line": 113,
-      "column": 31,
-      "index": 3347
+      "line": 81,
+      "column": 9,
+      "index": 2631
+    }
+  },
+  {
+    "id": "work.input.placeholder.text",
+    "defaultMessage": "请输入发送内容",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
+    "start": {
+      "line": 123,
+      "column": 33,
+      "index": 3590
+    },
+    "end": {
+      "line": 126,
+      "column": 15,
+      "index": 3704
+    }
+  },
+  {
+    "id": "work.input.clearWithCount",
+    "defaultMessage": "清空 ({count})",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
+    "start": {
+      "line": 163,
+      "column": 14,
+      "index": 4786
+    },
+    "end": {
+      "line": 166,
+      "column": 15,
+      "index": 4903
     }
   },
   {
     "id": "work.input.sent",
     "defaultMessage": "已发送",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
     "start": {
-      "line": 120,
+      "line": 191,
       "column": 37,
-      "index": 3568
+      "index": 5779
     },
     "end": {
-      "line": 123,
+      "line": 194,
       "column": 19,
-      "index": 3675
+      "index": 5889
     }
   },
   {
     "id": "work.input.send",
     "defaultMessage": "发送",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
     "start": {
-      "line": 130,
+      "line": 201,
       "column": 12,
-      "index": 3830
+      "index": 6051
     },
     "end": {
-      "line": 130,
+      "line": 201,
       "column": 73,
-      "index": 3891
+      "index": 6112
     }
   },
   {
     "id": "work.input.noNodes",
     "defaultMessage": "暂无输入节点",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\DisInput.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\DisInput.tsx",
     "start": {
-      "line": 147,
+      "line": 218,
       "column": 40,
-      "index": 4289
+      "index": 6527
     },
     "end": {
-      "line": 150,
+      "line": 221,
       "column": 9,
-      "index": 4372
+      "index": 6613
     }
   }
 ]

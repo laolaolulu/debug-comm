@@ -1,247 +1,61 @@
-import {
-  BetaSchemaForm,
-  ProFormColumnsType,
-  ProFormInstance,
-} from '@ant-design/pro-components';
+import { ProForm, ProFormText, ProFormTextArea, type ProFormProps } from '@ant-design/pro-components';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useReactFlow } from '@xyflow/react';
 import { Button, Flex, Typography } from 'antd';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import type { ComponentType } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { nodeType } from '..';
 import { useWorkflowStore } from '../../../models/workflow';
-type FieldPath = (string | number)[];
-type FormValues = {
-  id?: string;
-  name?: string;
-  description?: string;
-  nodes?: Record<string, Record<string, unknown>>;
-};
 
-const getFieldPath = (dataIndex: unknown): FieldPath | undefined => {
-  if (Array.isArray(dataIndex)) {
-    return dataIndex.filter(
-      (item): item is string | number =>
-        typeof item === 'string' || typeof item === 'number',
-    );
-  }
-  if (typeof dataIndex === 'string' || typeof dataIndex === 'number') {
-    return [dataIndex];
-  }
-  return undefined;
-};
-
-const getValueByPath = (source: Record<string, unknown>, path: FieldPath) =>
-  path.reduce<unknown>((value, key) => {
-    if (value && typeof value === 'object') {
-      return (value as Record<string | number, unknown>)[key];
-    }
-    return undefined;
-  }, source);
-
-const withNodeDataIndex = (
-  columns: ProFormColumnsType[],
-  node: WorkflowNode,
-): ProFormColumnsType[] =>
-  columns.map((column) => {
-    const fieldPath = getFieldPath(column.dataIndex);
-    const nextColumn: ProFormColumnsType = { ...column };
-
-    if (fieldPath) {
-      nextColumn.dataIndex = ['nodes', node.id, ...fieldPath];
-      nextColumn.initialValue =
-        getValueByPath(node.data, fieldPath) ?? column.initialValue;
-    }
-
-    if (Array.isArray(column.columns)) {
-      nextColumn.columns =
-        column.valueType === 'formList'
-          ? column.columns
-          : withNodeDataIndex(column.columns as ProFormColumnsType[], node);
-    }
-
-    return nextColumn;
-  });
-
-const getFormValues = (workflow: Workflow): FormValues => ({
-  id: workflow.id,
-  name: workflow.name,
-  description: workflow.description,
-  nodes: Object.fromEntries(workflow.nodes.map((node) => [node.id, node.data])),
+const forms = import.meta.glob<ComponentType<ProFormProps>>('../../../stepForms/*.jsx', {
+  eager: true,
+  import: 'default',
 });
 
-export default () => {
-  const { select, setSelect } = useWorkflowStore();
+// 每个已选节点使用独立表单，字段名直接对应 node.data。
+export default function StepPar() {
+  const { select, setSelect, formRevision } = useWorkflowStore();
   const { deleteElements } = useReactFlow();
-  const formRef = useRef<ProFormInstance<FormValues>>(null);
-  const intl = useIntl();
-
-  useEffect(() => {
-    formRef.current?.setFieldsValue(getFormValues(select));
-  }, [select]);
-
-  const handleDeleteNode = useCallback(
-    (nodeId: string) => {
-      deleteElements({ nodes: [{ id: nodeId }] });
-    },
-    [deleteElements],
-  );
-
-  const handleValuesChange = useCallback(
-    (_: unknown, values: FormValues) => {
-      const nodeValues = values.nodes ?? {};
-      const nextNodes = select.nodes.map((node) => {
-        const patch = nodeValues[node.id];
-        if (!patch) {
-          return node;
-        }
-
-        return {
-          ...node,
-          data: {
-            ...node.data,
-            ...patch,
-          },
-        };
-      });
-
-      setSelect({
-        ...select,
-        name: typeof values.name === 'string' ? values.name : select.name,
-        description:
-          typeof values.description === 'string'
-            ? values.description
-            : select.description,
-        nodes: nextNodes,
-      });
-    },
-    [select, setSelect],
-  );
-
-  const columns: ProFormColumnsType[] = useMemo(() => {
-    const from: ProFormColumnsType[] = [
-      {
-        title: (
-          <Flex
-            justify='space-between'
-            style={{ margin: '15px 15px 10px 15px' }}
-          >
-            <Typography.Text strong>
-              <FormattedMessage
-                id='flow.stepPar.taskInfo'
-                defaultMessage='任务信息'
-              />
-            </Typography.Text>
-            <Typography.Text type='secondary'>
-              <FormattedMessage
-                id='flow.stepPar.selectedCount'
-                defaultMessage='选中 {count} 个'
-                values={{
-                  count: select.nodes.filter((f) => f.selected).length,
-                }}
-              />
-            </Typography.Text>
-          </Flex>
-        ),
-        valueType: 'group',
-        columns: [
-          {
-            title: intl.formatMessage({
-              id: 'flow.stepPar.taskId',
-              defaultMessage: '任务编号',
-            }),
-            dataIndex: 'id',
-            hideInForm: true,
-            initialValue: select.id,
-          },
-          {
-            title: intl.formatMessage({
-              id: 'flow.stepPar.taskName',
-              defaultMessage: '任务名称',
-            }),
-            dataIndex: 'name',
-            initialValue: select.name,
-          },
-          {
-            title: intl.formatMessage({
-              id: 'flow.stepPar.taskDescription',
-              defaultMessage: '任务描述',
-            }),
-            dataIndex: 'description',
-            valueType: 'textarea',
-            initialValue: select.description,
-          },
-        ],
-      },
-    ];
-    select.nodes
-      .filter((f) => f.selected)
-      .forEach((m) => {
-        const addcolumns: ProFormColumnsType[] = [
-          {
-            title: intl.formatMessage({
-              id: 'flow.stepPar.nodeName',
-              defaultMessage: '节点名称',
-            }),
-            dataIndex: ['nodes', m.id, 'name'],
-            initialValue: m.data.name,
-          },
-          {
-            title: intl.formatMessage({
-              id: 'flow.stepPar.nodeDescription',
-              defaultMessage: '节点描述',
-            }),
-            valueType: 'textarea',
-            dataIndex: ['nodes', m.id, 'description'],
-            initialValue: m.data.description,
-          },
-        ];
-        from.push({
-          title: (
-            <Flex
-              justify='space-between'
-              style={{ margin: '15px 15px 10px 15px' }}
-            >
-              <Typography.Text strong>
-                {intl.formatMessage(nodeType[m.type as keyof typeof nodeType])}
-              </Typography.Text>
-              <Button
-                danger
-                type='text'
-                size='small'
-                icon={<DeleteOutlined />}
-                onClick={() => handleDeleteNode(m.id)}
-              >
-                <FormattedMessage
-                  id='flow.stepPar.delete'
-                  defaultMessage='删除'
-                />
-              </Button>
-            </Flex>
-          ),
-          valueType: 'group',
-          columns: [
-            ...addcolumns,
-            ...withNodeDataIndex(m.data.columns ?? [], m),
-          ],
-        });
-      });
-    return from;
-  }, [handleDeleteNode, intl, select]);
+  const selected = select.nodes.filter(node => node.selected);
 
   return (
-    <BetaSchemaForm
-      formRef={formRef}
-      key={select.id}
-      grid
-      style={{
-        overflowX: 'hidden',
-        height: 'calc(100vh - 100px)',
-        scrollbarWidth: 'thin',
-      }}
-      submitter={false}
-      columns={columns}
-      onValuesChange={handleValuesChange}
-    />
+    <div key={select.id + ":" + formRevision} style={{ overflow: 'auto', height: 'calc(100vh - 100px)' }}>
+      <Flex justify="space-between" style={{ marginBlock: 15 }}>
+        <Typography.Text strong>
+          <FormattedMessage id="flow.stepPar.taskInfo" defaultMessage="任务信息" />
+        </Typography.Text>
+        <FormattedMessage id="flow.stepPar.selectedCount" defaultMessage="选中 {count} 个" values={{ count: selected.length }} />
+      </Flex>
+      <ProForm submitter={false}
+        initialValues={{ name: select.name, description: select.description }}
+        onValuesChange={patch => setSelect({ ...select, ...patch })}>
+        <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.taskName" defaultMessage="任务名称" />} />
+        <ProFormTextArea name="description" label={<FormattedMessage id="flow.stepPar.taskDescription" defaultMessage="任务描述" />} />
+      </ProForm>
+      {selected.map(node => {
+        const NodeForm = forms[`../../../stepForms/${node.type}.jsx`] ?? ProForm;
+        return (
+          <section key={node.id}>
+            <Flex justify="space-between" align="center" style={{ marginBlock: 15 }}>
+              <Typography.Text strong>
+                <FormattedMessage {...nodeType[node.type as keyof typeof nodeType]} />
+              </Typography.Text>
+              <Button danger type="text" icon={<DeleteOutlined />}
+                onClick={() => deleteElements({ nodes: [{ id: node.id }] })} />
+            </Flex>
+            <NodeForm submitter={false} initialValues={node.data}
+              onValuesChange={(_, values) => setSelect({
+                ...select,
+                nodes: select.nodes.map(item => item.id === node.id
+                  ? { ...item, data: { ...item.data, ...values } }
+                  : item),
+              })}>
+              <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.nodeName" defaultMessage="节点名称" />} />
+              <ProFormTextArea name="description" label={<FormattedMessage id="flow.stepPar.nodeDescription" defaultMessage="节点描述" />} />
+            </NodeForm>
+          </section>
+        );
+      })}
+    </div>
   );
-};
+}

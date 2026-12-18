@@ -1,0 +1,17 @@
+[
+  {
+    "id": "step.JavaScriptStep.script",
+    "defaultMessage": "JS 自动化脚本",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\JavaScriptStep.jsx",
+    "start": {
+      "line": 11,
+      "column": 15,
+      "index": 355
+    },
+    "end": {
+      "line": 11,
+      "column": 93,
+      "index": 433
+    }
+  }
+]

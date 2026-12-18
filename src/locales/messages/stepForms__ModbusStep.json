@@ -1,0 +1,152 @@
+[
+  {
+    "id": "step.ModbusStep.mode",
+    "defaultMessage": "模式",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 11,
+      "column": 15,
+      "index": 385
+    },
+    "end": {
+      "line": 11,
+      "column": 81,
+      "index": 451
+    }
+  },
+  {
+    "id": "step.ModbusStep.scan_interval_ms",
+    "defaultMessage": "扫描周期(ms)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 17,
+      "column": 15,
+      "index": 619
+    },
+    "end": {
+      "line": 17,
+      "column": 99,
+      "index": 703
+    }
+  },
+  {
+    "id": "step.ModbusStep.endian",
+    "defaultMessage": "Endian",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 22,
+      "column": 15,
+      "index": 805
+    },
+    "end": {
+      "line": 22,
+      "column": 87,
+      "index": 877
+    }
+  },
+  {
+    "id": "step.ModbusStep.word_order",
+    "defaultMessage": "WordOrder",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 28,
+      "column": 15,
+      "index": 1070
+    },
+    "end": {
+      "line": 28,
+      "column": 94,
+      "index": 1149
+    }
+  },
+  {
+    "id": "step.ModbusStep.registers",
+    "defaultMessage": "寄存器地址列表",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 34,
+      "column": 15,
+      "index": 1320
+    },
+    "end": {
+      "line": 34,
+      "column": 91,
+      "index": 1396
+    }
+  },
+  {
+    "id": "step.addRegister",
+    "defaultMessage": "添加寄存器",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 37,
+      "column": 49,
+      "index": 1633
+    },
+    "end": {
+      "line": 37,
+      "column": 114,
+      "index": 1698
+    }
+  },
+  {
+    "id": "step.ModbusStep.name",
+    "defaultMessage": "名称",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 41,
+      "column": 17,
+      "index": 1774
+    },
+    "end": {
+      "line": 41,
+      "column": 83,
+      "index": 1840
+    }
+  },
+  {
+    "id": "step.ModbusStep.address",
+    "defaultMessage": "寄存器地址",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 45,
+      "column": 17,
+      "index": 1921
+    },
+    "end": {
+      "line": 45,
+      "column": 89,
+      "index": 1993
+    }
+  },
+  {
+    "id": "step.ModbusStep.data_type",
+    "defaultMessage": "寄存器类型",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 49,
+      "column": 17,
+      "index": 2077
+    },
+    "end": {
+      "line": 49,
+      "column": 91,
+      "index": 2151
+    }
+  },
+  {
+    "id": "step.ModbusStep.default_value",
+    "defaultMessage": "默认值",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusStep.jsx",
+    "start": {
+      "line": 54,
+      "column": 17,
+      "index": 2390
+    },
+    "end": {
+      "line": 54,
+      "column": 93,
+      "index": 2466
+    }
+  }
+]

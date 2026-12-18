@@ -1,0 +1,47 @@
+[
+  {
+    "id": "step.TcpServerStep.end_flag",
+    "defaultMessage": "结束符(HEX)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpServerStep.jsx",
+    "start": {
+      "line": 11,
+      "column": 15,
+      "index": 362
+    },
+    "end": {
+      "line": 11,
+      "column": 94,
+      "index": 441
+    }
+  },
+  {
+    "id": "step.TcpServerStep.bind_addr",
+    "defaultMessage": "监听IP地址",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpServerStep.jsx",
+    "start": {
+      "line": 16,
+      "column": 15,
+      "index": 542
+    },
+    "end": {
+      "line": 16,
+      "column": 93,
+      "index": 620
+    }
+  },
+  {
+    "id": "step.TcpServerStep.port",
+    "defaultMessage": "监听端口",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\TcpServerStep.jsx",
+    "start": {
+      "line": 21,
+      "column": 15,
+      "index": 724
+    },
+    "end": {
+      "line": 21,
+      "column": 86,
+      "index": 795
+    }
+  }
+]

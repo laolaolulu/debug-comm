@@ -1,77 +1,212 @@
 [
   {
-    "id": "work.message.stopped",
-    "defaultMessage": "任务已停止：{workflowId}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\Header.tsx",
+    "id": "work.startErrors.description",
+    "defaultMessage": "The following nodes failed to start:",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
-      "line": 35,
-      "column": 20,
-      "index": 1417
+      "line": 19,
+      "column": 4,
+      "index": 631
     },
     "end": {
-      "line": 38,
-      "column": 21,
-      "index": 1553
+      "line": 22,
+      "column": 6,
+      "index": 758
+    }
+  },
+  {
+    "id": "work.message.stopped",
+    "defaultMessage": "任务已停止：{workflowId}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 62,
+      "column": 18,
+      "index": 2082
+    },
+    "end": {
+      "line": 66,
+      "column": 20,
+      "index": 2281
     }
   },
   {
     "id": "work.action.stop",
     "defaultMessage": "停止",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
-      "line": 47,
+      "line": 73,
       "column": 12,
-      "index": 1784
+      "index": 2442
     },
     "end": {
-      "line": 47,
+      "line": 73,
       "column": 74,
-      "index": 1846
+      "index": 2504
     }
   },
   {
     "id": "work.message.started",
-    "defaultMessage": "任务已启动：{workflowId}",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\Header.tsx",
+    "defaultMessage": "Task started: {workflowId}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
-      "line": 63,
-      "column": 20,
-      "index": 2380
+      "line": 88,
+      "column": 22,
+      "index": 3031
     },
     "end": {
-      "line": 66,
-      "column": 21,
-      "index": 2516
+      "line": 92,
+      "column": 24,
+      "index": 3254
+    }
+  },
+  {
+    "id": "work.message.noStartedNode",
+    "defaultMessage": "No node was started",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 96,
+      "column": 22,
+      "index": 3367
+    },
+    "end": {
+      "line": 99,
+      "column": 24,
+      "index": 3529
+    }
+  },
+  {
+    "id": "work.startErrors.failedTitle",
+    "defaultMessage": "Task start failed",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 108,
+      "column": 22,
+      "index": 3750
+    },
+    "end": {
+      "line": 111,
+      "column": 24,
+      "index": 3912
+    }
+  },
+  {
+    "id": "work.startErrors.confirmTitle",
+    "defaultMessage": "Some nodes failed to start. Continue?",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 120,
+      "column": 20,
+      "index": 4178
+    },
+    "end": {
+      "line": 123,
+      "column": 22,
+      "index": 4355
+    }
+  },
+  {
+    "id": "work.startErrors.continue",
+    "defaultMessage": "Continue",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 127,
+      "column": 20,
+      "index": 4490
+    },
+    "end": {
+      "line": 130,
+      "column": 22,
+      "index": 4634
+    }
+  },
+  {
+    "id": "work.startErrors.stop",
+    "defaultMessage": "No",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 133,
+      "column": 20,
+      "index": 4711
+    },
+    "end": {
+      "line": 136,
+      "column": 22,
+      "index": 4845
+    }
+  },
+  {
+    "id": "work.message.startedWithErrors",
+    "defaultMessage": "Task started with some failed nodes: {workflowId}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 143,
+      "column": 20,
+      "index": 5024
+    },
+    "end": {
+      "line": 147,
+      "column": 22,
+      "index": 5272
+    }
+  },
+  {
+    "id": "work.message.startCancelled",
+    "defaultMessage": "Task ended: {workflowId}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 153,
+      "column": 20,
+      "index": 5493
+    },
+    "end": {
+      "line": 157,
+      "column": 22,
+      "index": 5713
     }
   },
   {
     "id": "work.action.start",
     "defaultMessage": "启动",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
-      "line": 75,
+      "line": 165,
       "column": 12,
-      "index": 2736
+      "index": 5895
     },
     "end": {
-      "line": 75,
+      "line": 165,
       "column": 75,
-      "index": 2799
+      "index": 5958
+    }
+  },
+  {
+    "id": "save.warning",
+    "defaultMessage": "请先保存，或者放弃重置",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
+    "start": {
+      "line": 174,
+      "column": 18,
+      "index": 6179
+    },
+    "end": {
+      "line": 177,
+      "column": 20,
+      "index": 6307
     }
   },
   {
     "id": "work.action.settings",
     "defaultMessage": "设置",
-    "file": "E:\\lipeng\\debug-com\\src\\pages\\work\\components\\Header.tsx",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
-      "line": 82,
+      "line": 185,
       "column": 10,
-      "index": 2959
+      "index": 6460
     },
     "end": {
-      "line": 82,
+      "line": 185,
       "column": 76,
-      "index": 3025
+      "index": 6526
     }
   }
 ]

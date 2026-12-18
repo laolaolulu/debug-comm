@@ -1,20 +1,18 @@
-use crate::step::basestep::{BaseStep, BaseStepContext, StepManifestProvider};
+use crate::step::model::form_spec;
+use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
-    WorkflowNode,
 };
-use crate::step::workflow::Workflow;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::net::TcpListener as StdTcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex};
 use tauri::async_runtime::{self, JoinHandle};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
 
-/// 返回 TCP 服务端默认单次读取字节数。
 fn default_max_read_bytes() -> usize {
     1024
 }
@@ -23,7 +21,11 @@ type ClientWriters = Arc<Mutex<HashMap<usize, mpsc::UnboundedSender<Arc<Vec<u8>>
 type ClientTasks = Arc<Mutex<Vec<JoinHandle<()>>>>;
 
 pub struct TcpServerStep {
-    context: BaseStepContext,
+    base: BaseStep,
+    end_flag: Arc<Option<Vec<u8>>>,
+    bind_addr: String,
+    port: u16,
+    max_read_bytes: usize,
     running: Arc<AtomicBool>,
     clients: ClientWriters,
     accept_task: Mutex<Option<JoinHandle<()>>>,
@@ -31,22 +33,65 @@ pub struct TcpServerStep {
 }
 
 impl TcpServerStep {
-    /// 创建 TCP 服务端步骤并启动客户端监听任务。
-    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
-        let context = BaseStepContext::new(node, workflow);
-        let end_flag = Arc::new(
-            parse_hex_end_flag(context.get_optional_data::<String>("end_flag")?.as_deref())
-                .map_err(|err| {
-                    format!("tcpserverstep[{}] invalid end_flag: {err}", context.node.id)
-                })?,
-        );
-        let bind_addr = context.get_data::<String>("bind_addr")?;
-        let port = context.get_data::<u16>("port")?;
-        let max_read_bytes = context
-            .get_data::<usize>("max_read_bytes")
-            .unwrap_or_else(|_| default_max_read_bytes());
+    fn publish_received(
+        base: &BaseStep,
+        packet_buffer: &mut Vec<u8>,
+        end_flag: Option<&[u8]>,
+        received: &[u8],
+    ) -> Result<(), String> {
+        if let Some(flag) = end_flag {
+            packet_buffer.extend_from_slice(received);
+            while let Some(index) = find_bytes(packet_buffer, flag) {
+                let packet_end = index + flag.len();
+                let payload = packet_buffer[..packet_end].to_vec();
+                packet_buffer.drain(..packet_end);
+                base.write_up(payload)?;
+            }
+        } else {
+            base.write_up(received.to_vec())?;
+        }
+        Ok(())
+    }
+}
 
-        let address = format!("{bind_addr}:{port}");
+impl StepRuntime for TcpServerStep {
+    fn create(base: BaseStep) -> Result<Self, String> {
+        let end_flag = Arc::new(
+            parse_hex_end_flag(base.get_optional_data::<String>("end_flag")?.as_deref()).map_err(
+                |err| format!("tcpserverstep[{}] invalid end_flag: {err}", base.node.id),
+            )?,
+        );
+        let bind_addr = base.get_data::<String>("bind_addr")?;
+        let port = base.get_data::<u16>("port")?;
+        let max_read_bytes = base
+            .get_data::<usize>("max_read_bytes")
+            .unwrap_or_else(|_| default_max_read_bytes())
+            .max(1);
+
+        Ok(Self {
+            base,
+            end_flag,
+            bind_addr,
+            port,
+            max_read_bytes,
+            running: Arc::new(AtomicBool::new(false)),
+            clients: Arc::new(Mutex::new(HashMap::new())),
+            accept_task: Mutex::new(None),
+            client_tasks: Arc::new(Mutex::new(Vec::new())),
+        })
+    }
+
+    fn open(&self) -> Result<(), String> {
+        if self
+            .accept_task
+            .lock()
+            .map(|task| task.is_some())
+            .unwrap_or(false)
+        {
+            return Ok(());
+        }
+
+        let address = format!("{}:{}", self.bind_addr, self.port);
         let std_listener = StdTcpListener::bind(&address)
             .map_err(|err| format!("bind {address} failed: {err}"))?;
         std_listener
@@ -55,20 +100,13 @@ impl TcpServerStep {
         let listener = TcpListener::from_std(std_listener)
             .map_err(|err| format!("create tokio listener {address} failed: {err}"))?;
 
-        let clients: ClientWriters = Arc::new(Mutex::new(HashMap::new()));
-        let step = Arc::new(Self {
-            context,
-            running: Arc::new(AtomicBool::new(true)),
-            clients: Arc::clone(&clients),
-            accept_task: Mutex::new(None),
-            client_tasks: Arc::new(Mutex::new(Vec::new())),
-        });
-
-        let client_tasks = Arc::clone(&step.client_tasks);
-        let step_for_accept = Arc::clone(&step);
-        let running_for_accept = Arc::clone(&step.running);
-        let clients_for_accept = Arc::clone(&clients);
-        let max_read_bytes = max_read_bytes.max(1);
+        self.running.store(true, Ordering::Relaxed);
+        let client_tasks = Arc::clone(&self.client_tasks);
+        let base_for_accept = self.base.clone();
+        let running_for_accept = Arc::clone(&self.running);
+        let clients_for_accept = Arc::clone(&self.clients);
+        let end_flag = Arc::clone(&self.end_flag);
+        let max_read_bytes = self.max_read_bytes;
         let accept_task = async_runtime::spawn(async move {
             let mut next_client_id = 1_usize;
 
@@ -87,7 +125,7 @@ impl TcpServerStep {
                 }
 
                 let clients_for_reader = Arc::clone(&clients_for_accept);
-                let context_for_reader = step_for_accept.context.clone();
+                let base_for_reader = base_for_accept.clone();
                 let end_flag_for_reader = Arc::clone(&end_flag);
 
                 let reader_task = async_runtime::spawn(async move {
@@ -99,7 +137,7 @@ impl TcpServerStep {
                             Ok(0) => break,
                             Ok(size) => {
                                 if Self::publish_received(
-                                    &context_for_reader,
+                                    &base_for_reader,
                                     &mut packet_buffer,
                                     end_flag_for_reader.as_deref(),
                                     &read_buffer[..size],
@@ -134,37 +172,31 @@ impl TcpServerStep {
             }
         });
 
-        if let Ok(mut task) = step.accept_task.lock() {
+        if let Ok(mut task) = self.accept_task.lock() {
             *task = Some(accept_task);
         }
 
-        Ok(step)
-    }
-
-    /// 按结束符拆包并向上级步骤发布接收到的数据。
-    fn publish_received(
-        context: &BaseStepContext,
-        packet_buffer: &mut Vec<u8>,
-        end_flag: Option<&[u8]>,
-        received: &[u8],
-    ) -> Result<(), String> {
-        if let Some(flag) = end_flag {
-            packet_buffer.extend_from_slice(received);
-            while let Some(index) = find_bytes(packet_buffer, flag) {
-                let packet_end = index + flag.len();
-                let payload = packet_buffer[..packet_end].to_vec();
-                packet_buffer.drain(..packet_end);
-                context.write_up(payload)?;
-            }
-        } else {
-            context.write_up(received.to_vec())?;
-        }
         Ok(())
     }
-}
 
-impl BaseStep for TcpServerStep {
-    /// 接收上级下发消息并广播给所有 TCP 客户端。
+    fn close(&self) {
+        self.running.store(false, Ordering::Relaxed);
+
+        if let Ok(mut task) = self.accept_task.lock() {
+            if let Some(handle) = task.take() {
+                handle.abort();
+            }
+        }
+        if let Ok(mut tasks) = self.client_tasks.lock() {
+            for task in tasks.drain(..) {
+                task.abort();
+            }
+        }
+        if let Ok(mut clients) = self.clients.lock() {
+            clients.clear();
+        }
+    }
+
     fn read_up(&self, step_msg: &StepMsg<Value>) {
         let payload = match value_to_bytes(&step_msg.msg) {
             Ok(payload) => payload,
@@ -187,38 +219,24 @@ impl BaseStep for TcpServerStep {
 }
 
 impl StepManifestProvider for TcpServerStep {
-    /// 返回 TCP 服务端步骤元数据。
+    /// 绑定节点表单和编译时提取的初始参数。
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "TcpServerStep".into(),
+            form: include_str!("../../../src/stepForms/TcpServerStep.jsx"),
             data: StepManifestData {
                 name: "TCP 服务端".into(),
                 description:
                     "监听本地 TCP 端口，接收客户端数据并发布上行消息，读取下行消息后广播写回客户端"
                         .into(),
-                columns: vec![
-                    serde_json::json!({ "title": "结束符(HEX)", "dataIndex": "end_flag", "valueType": "text", "initialValue": "" }),
-                    serde_json::json!({ "title": "监听IP地址", "dataIndex": "bind_addr", "valueType": "text", "initialValue": "0.0.0.0" }),
-                    serde_json::json!({ "title": "监听端口", "dataIndex": "port", "valueType": "digit", "initialValue": 502 }),
-                ],
+                params: form_spec("TcpServerStep").defaults.clone(),
             },
         }
     }
 }
-impl Drop for TcpServerStep {
-    /// 释放监听任务和所有客户端读写任务。
-    fn drop(&mut self) {
-        self.running.store(false, Ordering::Relaxed);
 
-        if let Ok(mut task) = self.accept_task.lock() {
-            if let Some(handle) = task.take() {
-                handle.abort();
-            }
-        }
-        if let Ok(mut tasks) = self.client_tasks.lock() {
-            for task in tasks.drain(..) {
-                task.abort();
-            }
-        }
+impl Drop for TcpServerStep {
+    fn drop(&mut self) {
+        self.close();
     }
 }

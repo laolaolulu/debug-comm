@@ -1,4 +1,4 @@
-use crate::step::basestep::{BaseStep, StepManifestProvider};
+use crate::step::basestep::{StepManifestProvider, StepRuntime};
 use crate::step::disinputstep::DisInputStep;
 use crate::step::disoutputstep::DisOutputStep;
 use crate::step::javascriptstep::JavaScriptStep;
@@ -23,7 +23,7 @@ fn workflow_instances() -> &'static WorkflowRegistry {
 }
 pub struct Workflow {
     pub definition: WorkflowDefinition,
-    pub steps: RwLock<HashMap<String, Arc<dyn BaseStep>>>,
+    pub steps: RwLock<HashMap<String, Arc<dyn StepRuntime>>>,
     pub app: Option<AppHandle>,
 }
 
@@ -65,15 +65,46 @@ impl Workflow {
 
     /// 按拓扑顺序实例化并启动工作流中的所有步骤。
     pub fn run(self: &Arc<Self>) -> Result<WorkflowStartResult, String> {
+        self.shutdown();
+
         let sorted_nodes = self.sort_node_indices();
-        let mut steps = HashMap::<String, Arc<dyn BaseStep>>::new();
+        let mut steps = HashMap::<String, Arc<dyn StepRuntime>>::new();
         let mut errors = Vec::<WorkflowStartError>::new();
+
+        // 所有必填项通过后再打开设备，避免部分节点提前启动。
+        for node in &self.definition.nodes {
+            for key in &super::model::form_spec(&node.r#type).required {
+                let missing = match node.value(key) {
+                    None | Some(Value::Null) => true,
+                    Some(Value::String(s)) => s.trim().is_empty(),
+                    Some(Value::Array(a)) => a.is_empty(),
+                    _ => false,
+                };
+                if missing {
+                    errors.push(WorkflowStartError {
+                        step_id: node.id.clone(),
+                        message: format!("节点「{}」缺少必填参数 {key}，请先配置", node.data.name),
+                    });
+                }
+            }
+        }
+        if !errors.is_empty() {
+            return Ok(WorkflowStartResult { started: false, errors });
+        }
 
         for node_index in sorted_nodes {
             let node = Arc::new(self.definition.nodes[node_index].clone());
             match self.instantiate_step(Arc::clone(&node)) {
                 Ok(step) => {
-                    steps.insert(node.id.clone(), step);
+                    if let Err(message) = step.open() {
+                        step.close();
+                        errors.push(WorkflowStartError {
+                            step_id: node.id.clone(),
+                            message,
+                        });
+                    } else {
+                        steps.insert(node.id.clone(), step);
+                    }
                 }
                 Err(message) => {
                     errors.push(WorkflowStartError {
@@ -99,6 +130,9 @@ impl Workflow {
     /// 清空当前步骤实例，让后台任务和连接随步骤释放。
     pub fn shutdown(&self) {
         if let Ok(mut current_steps) = self.steps.write() {
+            for step in current_steps.values() {
+                step.close();
+            }
             current_steps.clear();
         }
     }
@@ -163,35 +197,35 @@ impl Workflow {
     fn instantiate_step(
         self: &Arc<Self>,
         node: Arc<WorkflowNode>,
-    ) -> Result<Arc<dyn BaseStep>, String> {
-        let workflow = Arc::downgrade(self);
+    ) -> Result<Arc<dyn StepRuntime>, String> {
+        let workflow = Arc::clone(self);
         match node.r#type.to_lowercase().as_str() {
             "disinputstep" => {
-                let step: Arc<dyn BaseStep> = DisInputStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = DisInputStep::new(node, workflow)?;
                 Ok(step)
             }
             "disoutputstep" => {
-                let step: Arc<dyn BaseStep> = DisOutputStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = DisOutputStep::new(node, workflow)?;
                 Ok(step)
             }
             "serialportstep" => {
-                let step: Arc<dyn BaseStep> = SerialPortStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = SerialPortStep::new(node, workflow)?;
                 Ok(step)
             }
             "tcpclientstep" => {
-                let step: Arc<dyn BaseStep> = TcpClientStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = TcpClientStep::new(node, workflow)?;
                 Ok(step)
             }
             "tcpserverstep" => {
-                let step: Arc<dyn BaseStep> = TcpServerStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = TcpServerStep::new(node, workflow)?;
                 Ok(step)
             }
             "modbusstep" => {
-                let step: Arc<dyn BaseStep> = ModbusStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = ModbusStep::new(node, workflow)?;
                 Ok(step)
             }
             "javascriptstep" => {
-                let step: Arc<dyn BaseStep> = JavaScriptStep::new(node, workflow)?;
+                let step: Arc<dyn StepRuntime> = JavaScriptStep::new(node, workflow)?;
                 Ok(step)
             }
             _ => Err(format!("unsupported step type: {}", node.r#type)),
@@ -258,7 +292,7 @@ impl Workflow {
     }
 
     /// 根据消息方向找到需要触发的相邻步骤。
-    fn message_targets(&self, step_msg: &StepMsg<Value>) -> Vec<(String, Arc<dyn BaseStep>)> {
+    fn message_targets(&self, step_msg: &StepMsg<Value>) -> Vec<(String, Arc<dyn StepRuntime>)> {
         let Ok(steps) = self.steps.read() else {
             return Vec::new();
         };

@@ -1,11 +1,9 @@
-import { invoke } from '@tauri-apps/api/core';
+import { useWorkflowStore, type StepManifest } from '../../../models/workflow';
 import { useDraggable } from '@neodrag/react';
 import { useReactFlow, XYPosition } from '@xyflow/react';
-import type { ProFormColumnsType } from '@ant-design/pro-components';
 import {
   type RefObject,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -14,10 +12,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { nodeType } from '..';
 import { HolderOutlined } from '@ant-design/icons';
 
-interface StepManifest {
-  type: keyof typeof nodeType;
-  data: WorkflowNodeData & { columns: ProFormColumnsType[] };
-}
 
 interface DraggableNodeProps {
   step: StepManifest;
@@ -48,7 +42,7 @@ const DraggableNode = ({ step, onDrop }: DraggableNodeProps) => {
   return (
     <div ref={draggableRef} className='listnode'>
       <span className='listnode-title'>
-        <span>{intl.formatMessage(nodeType[step.type])}</span>
+        <span>{intl.formatMessage(nodeType[step.type as keyof typeof nodeType])}</span>
       </span>
       <HolderOutlined style={{ color: '#666' }} />
     </div>
@@ -57,13 +51,7 @@ const DraggableNode = ({ step, onDrop }: DraggableNodeProps) => {
 
 export default () => {
   const { setNodes, screenToFlowPosition } = useReactFlow();
-  const [steps, setSteps] = useState<StepManifest[]>([]);
-
-  useEffect(() => {
-    invoke<StepManifest[]>('get_step_manifests')
-      .then(setSteps)
-      .catch(() => setSteps([]));
-  }, []);
+  const steps = useWorkflowStore(state => state.steps);
 
   const handleNodeDrop = useCallback(
     (step: StepManifest, screenPosition: XYPosition) => {
@@ -79,12 +67,15 @@ export default () => {
         const position = screenToFlowPosition(screenPosition);
 
         const newNode: WorkflowNode = {
-          ...step,
+          type: step.type,
+          data: structuredClone(step.data),
+          selected: true,
           id: String(Date.now()),
           position,
         };
 
-        setNodes((nds) => nds.concat(newNode));
+        // 新节点独占选中状态，立即显示表单。
+        setNodes((nds) => [...nds.map(n => ({ ...n, selected: false })), newNode]);
       }
     },
     [setNodes, screenToFlowPosition],

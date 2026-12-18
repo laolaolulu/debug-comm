@@ -1,27 +1,18 @@
-use crate::step::basestep::{BaseStep, BaseStepContext, StepManifestProvider};
+use crate::step::model::form_spec;
+use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
-    current_time_millis, MsgType, StepManifest, StepManifestData, StepMsg, WorkflowNode,
+    current_time_millis, MsgType, StepManifest, StepManifestData, StepMsg,
     WorkflowStepMessagePayload,
 };
-use crate::step::workflow::Workflow;
 use boa_engine::native_function::NativeFunction;
 use boa_engine::object::builtins::JsTypedArray;
 use boa_engine::{Context, JsResult, JsString, JsValue, Source};
 use serde_json::Value;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::Mutex;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 use tauri::Emitter;
-
-const DEFAULT_SCRIPT: &str = r#"function read_up(stepMsg) {
-  write_down(stepMsg.msg);
-}
-
-function read_down(stepMsg) {
-  write_up(stepMsg.msg);
-}
-"#;
 
 const JOB_POLL_INTERVAL: Duration = Duration::from_millis(10);
 
@@ -31,29 +22,53 @@ enum JavaScriptStepEvent {
 }
 
 pub struct JavaScriptStep {
-    context: BaseStepContext,
-    tx: Sender<JavaScriptStepEvent>,
+    base: BaseStep,
+    script: String,
+    tx: Mutex<Option<Sender<JavaScriptStepEvent>>>,
     worker: Mutex<Option<JoinHandle<()>>>,
 }
 
-impl JavaScriptStep {
-    /// 创建 JS 脚本步骤并启动脚本运行线程。
-    pub fn new(node: Arc<WorkflowNode>, workflow: Weak<Workflow>) -> Result<Arc<Self>, String> {
-        let context = BaseStepContext::new(node, workflow);
-        let script = context.get_data::<String>("script")?;
+impl StepRuntime for JavaScriptStep {
+    /// 创建 JS 脚本步骤，脚本线程在 open 时启动。
+    fn create(base: BaseStep) -> Result<Self, String> {
+        let script = base.get_data::<String>("script")?;
+        Ok(Self {
+            base,
+            script,
+            tx: Mutex::new(None),
+            worker: Mutex::new(None),
+        })
+    }
+
+    /// 启动脚本运行线程。
+    fn open(&self) -> Result<(), String> {
+        if self
+            .worker
+            .lock()
+            .map(|worker| worker.is_some())
+            .unwrap_or(false)
+        {
+            return Ok(());
+        }
+
         let (tx, rx) = mpsc::channel::<JavaScriptStepEvent>();
         let (init_tx, init_rx) = mpsc::channel::<Result<(), String>>();
-        let worker_context = context.clone();
+        let worker_base = self.base.clone();
+        let script = self.script.clone();
         let worker = thread::spawn(move || {
-            run_worker(worker_context, script, rx, init_tx);
+            run_worker(worker_base, script, rx, init_tx);
         });
 
         match init_rx.recv() {
-            Ok(Ok(())) => Ok(Arc::new(Self {
-                context,
-                tx,
-                worker: Mutex::new(Some(worker)),
-            })),
+            Ok(Ok(())) => {
+                if let Ok(mut current_tx) = self.tx.lock() {
+                    *current_tx = Some(tx);
+                }
+                if let Ok(mut current_worker) = self.worker.lock() {
+                    *current_worker = Some(worker);
+                }
+                Ok(())
+            }
             Ok(Err(err)) => {
                 let _ = worker.join();
                 Err(err)
@@ -62,19 +77,27 @@ impl JavaScriptStep {
                 let _ = worker.join();
                 Err(format!(
                     "javascriptstep[{}] init failed: {err}",
-                    context.node.id
+                    self.base.node.id
                 ))
             }
         }
     }
 
-    /// 将工作流消息发送给脚本运行线程。
-    fn send_message(&self, step_msg: StepMsg<Value>) {
-        let _ = self.tx.send(JavaScriptStepEvent::Message(step_msg));
-    }
-}
+    /// 停止脚本运行线程。
+    fn close(&self) {
+        if let Ok(mut tx) = self.tx.lock() {
+            if let Some(tx) = tx.take() {
+                let _ = tx.send(JavaScriptStepEvent::Stop);
+            }
+        }
 
-impl BaseStep for JavaScriptStep {
+        if let Ok(mut worker) = self.worker.lock() {
+            if let Some(handle) = worker.take() {
+                let _ = handle.join();
+            }
+        }
+    }
+
     /// 上级消息下发到脚本步骤时触发 JS read_up。
     fn read_up(&self, step_msg: &StepMsg<Value>) {
         self.send_message(step_msg.clone());
@@ -82,27 +105,34 @@ impl BaseStep for JavaScriptStep {
 
     /// 下级消息上行到脚本步骤时触发 JS read_down。
     fn read_down(&self, step_msg: &StepMsg<Value>) {
-        emit_step_message(&self.context, &step_msg.step_id, &step_msg.msg);
+        emit_step_message(&self.base, &step_msg.step_id, &step_msg.msg);
 
         self.send_message(step_msg.clone());
     }
 }
 
+impl JavaScriptStep {
+    /// 将工作流消息发送给脚本运行线程。
+    fn send_message(&self, step_msg: StepMsg<Value>) {
+        if let Ok(tx) = self.tx.lock() {
+            if let Some(tx) = tx.as_ref() {
+                let _ = tx.send(JavaScriptStepEvent::Message(step_msg));
+            }
+        }
+    }
+}
+
 impl StepManifestProvider for JavaScriptStep {
     /// 返回 JS 脚本步骤元数据。
+    /// 绑定节点表单和编译时提取的初始参数。
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "JavaScriptStep".into(),
+            form: include_str!("../../../src/stepForms/JavaScriptStep.jsx"),
             data: StepManifestData {
                 name: "JS 自动化脚本".into(),
                 description: "使用 JavaScript 处理上下行消息".into(),
-                columns: vec![serde_json::json!({
-                    "title": "JS 自动化脚本",
-                    "dataIndex": "script",
-                    "valueType": "textarea",
-                    "fieldProps": { "autoSize": true },
-                    "initialValue": DEFAULT_SCRIPT
-                })],
+                params: form_spec("JavaScriptStep").defaults.clone(),
             },
         }
     }
@@ -111,29 +141,23 @@ impl StepManifestProvider for JavaScriptStep {
 impl Drop for JavaScriptStep {
     /// 停止脚本运行线程。
     fn drop(&mut self) {
-        let _ = self.tx.send(JavaScriptStepEvent::Stop);
-
-        if let Ok(mut worker) = self.worker.lock() {
-            if let Some(handle) = worker.take() {
-                let _ = handle.join();
-            }
-        }
+        self.close();
     }
 }
 
 /// 初始化 Boa 上下文并处理脚本消息循环。
 fn run_worker(
-    step_context: BaseStepContext,
+    step_base: BaseStep,
     script: String,
     rx: Receiver<JavaScriptStepEvent>,
     init_tx: Sender<Result<(), String>>,
 ) {
     let mut context = Context::default();
-    let step_id = step_context.node.id.clone();
+    let step_id = step_base.node.id.clone();
     let init_result = register_runtime(&mut context, &step_id)
-        .and_then(|_| register_write_function(&mut context, "write_up", MsgType::Up, &step_context))
+        .and_then(|_| register_write_function(&mut context, "write_up", MsgType::Up, &step_base))
         .and_then(|_| {
-            register_write_function(&mut context, "write_down", MsgType::Down, &step_context)
+            register_write_function(&mut context, "write_down", MsgType::Down, &step_base)
         })
         .and_then(|_| {
             context
@@ -142,7 +166,7 @@ fn run_worker(
                 .map_err(|err| {
                     format!(
                         "javascriptstep[{}] init script failed: {err}",
-                        step_context.node.id
+                        step_base.node.id
                     )
                 })
         });
@@ -170,7 +194,7 @@ fn run_worker(
                     if let Err(err) = call_script_reader(&mut context, &step_msg) {
                         eprintln!(
                             "javascriptstep[{}] message ignored: {err}",
-                            step_context.node.id
+                            step_base.node.id
                         );
                     }
                     run_runtime_jobs(&mut context, &step_id, "message");
@@ -197,16 +221,13 @@ fn run_runtime_jobs(context: &mut Context, step_id: &str, source: &str) {
     }
 }
 
-fn emit_step_message(step_context: &BaseStepContext, step_by: &str, msg: &Value) {
-    let Some(app) = step_context.app() else {
-        return;
-    };
-    let Ok(workflow) = step_context.workflow() else {
+fn emit_step_message(step_base: &BaseStep, step_by: &str, msg: &Value) {
+    let Some(app) = step_base.workflow.app.clone() else {
         return;
     };
     let payload = WorkflowStepMessagePayload {
-        taskId: &workflow.definition.id,
-        stepId: &step_context.node.id,
+        taskId: &step_base.workflow.definition.id,
+        stepId: &step_base.node.id,
         stepBy: step_by,
         msg,
         time: current_time_millis(),
@@ -218,9 +239,9 @@ fn register_write_function(
     context: &mut Context,
     name: &str,
     action: MsgType,
-    step_context: &BaseStepContext,
+    step_base: &BaseStep,
 ) -> Result<(), String> {
-    let function_context = step_context.clone();
+    let function_base = step_base.clone();
     let native_function = unsafe {
         NativeFunction::from_closure(move |_, args, context| {
             let msg = args
@@ -229,21 +250,21 @@ fn register_write_function(
                 .transpose()?
                 .unwrap_or(Value::Null);
             let result = match action {
-                MsgType::Up => function_context.write_up(msg.clone()),
-                MsgType::Down => function_context.write_down(msg.clone()),
+                MsgType::Up => function_base.write_up(msg.clone()),
+                MsgType::Down => function_base.write_down(msg.clone()),
             };
 
             match result {
                 Ok(count) => {
                     if action == MsgType::Down {
-                        emit_step_message(&function_context, &function_context.node.id, &msg);
+                        emit_step_message(&function_base, &function_base.node.id, &msg);
                     }
                     Ok(JsValue::from(count as i32))
                 }
                 Err(err) => {
                     eprintln!(
                         "javascriptstep[{}] write failed: {err}",
-                        function_context.node.id
+                        function_base.node.id
                     );
                     Ok(JsValue::undefined())
                 }
@@ -256,7 +277,7 @@ fn register_write_function(
         .map_err(|err| {
             format!(
                 "javascriptstep[{}] register {name} failed: {err}",
-                step_context.node.id
+                step_base.node.id
             )
         })
 }

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { getStoreValue, setStoreValue } from "../appStore";
 
@@ -24,7 +25,26 @@ export const useWorkflowIsChange = () =>
     return !saved || JSON.stringify(saved) !== JSON.stringify(state.select);
   });
 
+export interface StepManifest {
+  type: string;
+  form: string;
+  data: WorkflowNodeData;
+}
+
+// 打开旧模板时丢弃旧表单，缺失字段取当前内置默认值。
+const loadWorkflow = (workflow: Workflow, steps: StepManifest[]): Workflow => ({
+  ...workflow,
+  nodes: workflow.nodes.map(node => {
+    const { columns: _columns, ...values } = node.data;
+    const step = steps.find(item => item.type === node.type);
+    return { ...node, data: { ...structuredClone(step?.data), ...values } };
+  }),
+});
+
 interface WorkflowState {
+  formRevision: number;
+  reset: () => void;
+  steps: StepManifest[];
   /**当前选中的任务 */
   select: Workflow;
   /**切换选中的任务 */
@@ -40,6 +60,14 @@ interface WorkflowState {
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
+  steps: [],
+  formRevision: 0,
+  // 恢复同一任务时重建表单，防止输入框继续显示未保存的值。
+  reset: () => {
+    const { workflows, select, formRevision } = get();
+    const saved = workflows.find(w => w.id === select.id);
+    if (saved) set({ select: cloneWorkflow(saved), formRevision: formRevision + 1 });
+  },
   select: createBlankWorkflow(),
   setSelect: (select) => {
     const selectedId = get().select.id;
@@ -72,10 +100,10 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   importWorkflow: (workflow) => {
-    const imported = cloneWorkflow({
+    const imported = loadWorkflow({
       ...workflow,
       id: String(Date.now()),
-    });
+    }, get().steps);
     const { workflows } = get();
     const next = [...workflows, imported];
 
@@ -116,7 +144,10 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
 
   hydrate: async () => {
     const stored = await getStoreValue<Workflow[]>(WORKFLOWS_STORAGE_KEY, []);
-    const workflows = stored.length > 0 ? stored : [createBlankWorkflow()];
+    const steps = await invoke<StepManifest[]>("get_step_manifests").catch(() => []);
+    const workflows = stored.length > 0
+      ? stored.map(workflow => loadWorkflow(workflow, steps))
+      : [createBlankWorkflow()];
     const selectedId = await getStoreValue<string | undefined>(
       SELECT_WORKFLOW_STORAGE_KEY,
       undefined,
@@ -124,6 +155,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     const select = workflows.find((w) => w.id === selectedId) ?? workflows[0];
 
     set({
+      steps,
       select: cloneWorkflow(select),
       workflows,
     });

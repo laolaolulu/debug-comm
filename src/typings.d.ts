@@ -1,4 +1,3 @@
-import type { ProFormColumnsType } from "@ant-design/pro-components";
 import type { Edge, Node } from "@xyflow/react";
 
 declare global {
@@ -33,8 +32,6 @@ declare global {
     name: string;
     // 节点说明，对齐后端 WorkflowNodeData.description，用于节点描述和参数面板展示。
     description?: string;
-    // 节点参数表单，对齐后端 WorkflowNodeData.columns，React 前端按 ProForm 配置渲染。
-    columns?: ProFormColumnsType[];
     // 保留步骤自己的动态参数或 ReactFlow 扩展数据，避免后端新增字段时前端类型拦住。
     [key: string]: unknown;
   };

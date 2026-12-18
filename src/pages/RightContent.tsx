@@ -20,16 +20,6 @@ export default () => {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const startupCheckedRef = useRef(false);
 
-  const formatMessage = useCallback(
-    (
-      id: string,
-      defaultMessage: string,
-      values?: Record<string, string | number>,
-    ) =>
-      intl.formatMessage({ id, defaultMessage }, values),
-    [intl],
-  );
-
   const checkForUpdates = useCallback(
     async (manual = false) => {
       if (!isTauriRuntime() || checkingUpdate) {
@@ -41,7 +31,7 @@ export default () => {
       if (manual) {
         message.loading({
           key: messageKey,
-          content: formatMessage("update.checking", "Checking for updates..."),
+          content: intl.formatMessage({ id: "update.checking", defaultMessage: "正在检查更新…" }),
           duration: 0,
         });
       }
@@ -53,7 +43,7 @@ export default () => {
           if (manual) {
             message.success({
               key: messageKey,
-              content: formatMessage("update.none", "You are already up to date"),
+              content: intl.formatMessage({ id: "update.none", defaultMessage: "已是最新版本" }),
               duration: 2,
             });
           }
@@ -62,15 +52,13 @@ export default () => {
 
         message.destroy(messageKey);
         modal.confirm({
-          title: formatMessage("update.availableTitle", "Update available: {version}", {
+          title: intl.formatMessage({ id: "update.availableTitle", defaultMessage: "发现新版本 {version}" }, {
             version: update.version,
           }),
           content: (
             <Space direction="vertical" size={4}>
               <Typography.Text>
-                {formatMessage(
-                  "update.availableContent",
-                  "Download and install this update now?",
+                {intl.formatMessage({ id: "update.availableContent", defaultMessage: "现在下载并安装此更新吗？" },
                 )}
               </Typography.Text>
               {update.body ? (
@@ -80,15 +68,15 @@ export default () => {
               ) : null}
             </Space>
           ),
-          okText: formatMessage("update.install", "Install update"),
-          cancelText: formatMessage("update.later", "Later"),
+          okText: intl.formatMessage({ id: "update.install", defaultMessage: "安装更新" }),
+          cancelText: intl.formatMessage({ id: "update.later", defaultMessage: "稍后" }),
           onOk: async () => {
             let downloaded = 0;
             let contentLength = 0;
 
             message.loading({
               key: messageKey,
-              content: formatMessage("update.downloading", "Downloading update..."),
+              content: intl.formatMessage({ id: "update.downloading", defaultMessage: "正在下载更新…" }),
               duration: 0,
             });
 
@@ -103,9 +91,7 @@ export default () => {
                 if (contentLength > 0) {
                   message.loading({
                     key: messageKey,
-                    content: formatMessage(
-                      "update.downloadingPercent",
-                      "Downloading update {percent}%",
+                    content: intl.formatMessage({ id: "update.downloadingPercent", defaultMessage: "正在下载更新 {percent}%" },
                       {
                         percent: Math.floor((downloaded / contentLength) * 100),
                       },
@@ -119,7 +105,7 @@ export default () => {
               if (event.event === "Finished") {
                 message.loading({
                   key: messageKey,
-                  content: formatMessage("update.installing", "Installing update..."),
+                  content: intl.formatMessage({ id: "update.installing", defaultMessage: "正在安装更新…" }),
                   duration: 0,
                 });
               }
@@ -127,7 +113,7 @@ export default () => {
 
             message.success({
               key: messageKey,
-              content: formatMessage("update.installed", "Update installed, restarting..."),
+              content: intl.formatMessage({ id: "update.installed", defaultMessage: "更新已安装，正在重启…" }),
               duration: 1,
             });
             await relaunch();
@@ -137,7 +123,7 @@ export default () => {
         if (manual) {
           message.error({
             key: messageKey,
-            content: formatMessage("update.checkFailed", "Update check failed: {error}", {
+            content: intl.formatMessage({ id: "update.checkFailed", defaultMessage: "检查更新失败：{error}" }, {
               error: error instanceof Error ? error.message : String(error),
             }),
             duration: 4,
@@ -148,7 +134,7 @@ export default () => {
         setCheckingUpdate(false);
       }
     },
-    [checkingUpdate, formatMessage, message, modal],
+    [checkingUpdate, intl, message, modal],
   );
 
   useEffect(() => {
@@ -182,7 +168,7 @@ export default () => {
         type="text"
         icon={<CloudDownloadOutlined />}
         loading={checkingUpdate}
-        title={formatMessage("update.check", "Check for updates")}
+        title={intl.formatMessage({ id: "update.check", defaultMessage: "检查更新" })}
         onClick={() => void checkForUpdates(true)}
         style={{
           height: 45,
