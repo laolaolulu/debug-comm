@@ -73,8 +73,15 @@ impl Workflow {
 
         // 所有必填项通过后再打开设备，避免部分节点提前启动。
         for node in &self.definition.nodes {
-            for key in &super::model::form_spec(&node.r#type).required {
-                let missing = match node.value(key) {
+            let Some(form) = super::model::FORMS.get(&node.r#type) else {
+                errors.push(WorkflowStartError {
+                    step_id: node.id.clone(),
+                    message: format!("未找到节点表单：{}", node.r#type),
+                });
+                continue;
+            };
+            for key in &form.required {
+                let missing = match node.data.params.get(key) {
                     None | Some(Value::Null) => true,
                     Some(Value::String(s)) => s.trim().is_empty(),
                     Some(Value::Array(a)) => a.is_empty(),
@@ -199,32 +206,32 @@ impl Workflow {
         node: Arc<WorkflowNode>,
     ) -> Result<Arc<dyn StepRuntime>, String> {
         let workflow = Arc::clone(self);
-        match node.r#type.to_lowercase().as_str() {
-            "disinputstep" => {
+        match node.r#type.as_str() {
+            "DisInputStep" => {
                 let step: Arc<dyn StepRuntime> = DisInputStep::new(node, workflow)?;
                 Ok(step)
             }
-            "disoutputstep" => {
+            "DisOutputStep" => {
                 let step: Arc<dyn StepRuntime> = DisOutputStep::new(node, workflow)?;
                 Ok(step)
             }
-            "serialportstep" => {
+            "SerialPortStep" => {
                 let step: Arc<dyn StepRuntime> = SerialPortStep::new(node, workflow)?;
                 Ok(step)
             }
-            "tcpclientstep" => {
+            "TcpClientStep" => {
                 let step: Arc<dyn StepRuntime> = TcpClientStep::new(node, workflow)?;
                 Ok(step)
             }
-            "tcpserverstep" => {
+            "TcpServerStep" => {
                 let step: Arc<dyn StepRuntime> = TcpServerStep::new(node, workflow)?;
                 Ok(step)
             }
-            "modbusstep" => {
+            "ModbusStep" => {
                 let step: Arc<dyn StepRuntime> = ModbusStep::new(node, workflow)?;
                 Ok(step)
             }
-            "javascriptstep" => {
+            "JavaScriptStep" => {
                 let step: Arc<dyn StepRuntime> = JavaScriptStep::new(node, workflow)?;
                 Ok(step)
             }

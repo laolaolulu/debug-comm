@@ -51,27 +51,16 @@ pub struct WorkflowNodeData {
 }
 
 /// 构建时从节点 JSX 中提取的静态信息。
-#[derive(Deserialize, Default)]
+#[derive(Deserialize)]
 pub struct FormSpec {
     pub defaults: HashMap<String, Value>,
     pub required: Vec<String>,
 }
 
-/// 查找内置表单，未知节点由工作流实例化逻辑处理。
-pub fn form_spec(kind: &str) -> &'static FormSpec {
-    static FORMS: std::sync::LazyLock<HashMap<String, FormSpec>> = std::sync::LazyLock::new(|| {
-        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/forms.json"))).unwrap()
-    });
-    static EMPTY: std::sync::LazyLock<FormSpec> = std::sync::LazyLock::new(FormSpec::default);
-    FORMS.get(kind).unwrap_or(&EMPTY)
-}
-
-impl WorkflowNode {
-    /// 已保存值优先，旧模板缺少的参数沿用当前表单默认值。
-    pub fn value(&self, key: &str) -> Option<&Value> {
-        self.data.params.get(key).or_else(|| form_spec(&self.r#type).defaults.get(key))
-    }
-}
+/// 编译时注册的节点表单，运行时只用于清单和必填项校验。
+pub static FORMS: std::sync::LazyLock<HashMap<String, FormSpec>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/forms.json"))).unwrap()
+});
 
 /// 将通用 JSON 消息体转换为底层通信步骤使用的 byte[]。
 pub fn value_to_bytes(value: &Value) -> Result<Vec<u8>, String> {

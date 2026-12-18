@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     current_time_millis, StepManifest, StepManifestData, StepMsg, WorkflowStepMessagePayload,
@@ -42,7 +42,7 @@ impl StepManifestProvider for DisOutputStep {
             data: StepManifestData {
                 name: "接收数据窗口".into(),
                 description: "读取下级消息并推送给前端显示".into(),
-                params: form_spec("DisOutputStep").defaults.clone(),
+                params: FORMS["DisOutputStep"].defaults.clone(),
             },
         }
     }

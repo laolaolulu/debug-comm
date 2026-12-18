@@ -42,24 +42,28 @@ const StepNode = ({ type, data }: NodeProps<WorkflowNode>) => {
 export default () => {
   const { select, setSelect } = useWorkflowStore();
 
+  // 删除节点和连线会连续触发回调，保留前一次更新。
   const onNodesChange = useCallback(
     (changes: NodeChange<WorkflowNode>[]) => {
+      const current = useWorkflowStore.getState().select;
       setSelect({
-        ...select,
-        nodes: applyNodeChanges(changes, select.nodes) as WorkflowNode[],
+        ...current,
+        nodes: applyNodeChanges(changes, current.nodes) as WorkflowNode[],
       });
     },
-    [select, setSelect],
+    [setSelect],
   );
 
+  // 删除节点和连线会连续触发回调，保留前一次更新。
   const onEdgesChange = useCallback(
     (changes: EdgeChange<Edge>[]) => {
+      const current = useWorkflowStore.getState().select;
       setSelect({
-        ...select,
-        edges: applyEdgeChanges(changes, select.edges),
+        ...current,
+        edges: applyEdgeChanges(changes, current.edges),
       });
     },
-    [select, setSelect],
+    [setSelect],
   );
 
   const onConnect = useCallback(

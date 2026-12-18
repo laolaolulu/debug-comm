@@ -14,14 +14,10 @@
 }
 
 .modbus-mode-row {
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 @container (max-width: 230px) {
-  .modbus-mode-row {
-    grid-template-columns: minmax(0, 1fr) 72px;
-  }
-
   .modbus-mode-row .ant-select.ant-select-outlined {
     padding-inline: 5px;
     font-size: 12px;
@@ -31,4 +27,12 @@
     letter-spacing: -0.6px;
     white-space: nowrap;
   }
+}
+
+.modbus-register > .ant-space-compact:last-child > :last-child {
+  grid-column: span 2;
+}
+
+.modbus-register > .ant-space-compact:last-child > :last-child input:not(:placeholder-shown) {
+  text-align: right;
 }

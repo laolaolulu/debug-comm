@@ -111,7 +111,7 @@ impl Visit for Fields<'_> {
                 }
                 if let Some(name) = name {
                     assert!(
-                        !matches!(name.as_str(), "name" | "description" | "columns")
+                        !matches!(name.as_str(), "name" | "description")
                             && self.names.insert(name.clone()),
                         "{location}: duplicate or reserved field {name}"
                     );

@@ -2,6 +2,7 @@
   "flow.header.importSuccess": "文件【{name}】导入成功",
   "flow.header.invalidJsonFile": "文件【{name}】非json格式,已忽略",
   "flow.header.parseError": "文件解析失败",
+  "flow.stepPar.missingForm": "未找到节点表单：{type}",
   "flow.stepPar.nodeDescription": "节点描述",
   "flow.stepPar.nodeName": "节点名称",
   "flow.stepPar.selectedCount": "选中 {count} 个",

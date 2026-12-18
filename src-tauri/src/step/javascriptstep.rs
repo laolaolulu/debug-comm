@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     current_time_millis, MsgType, StepManifest, StepManifestData, StepMsg,
@@ -132,7 +132,7 @@ impl StepManifestProvider for JavaScriptStep {
             data: StepManifestData {
                 name: "JS 自动化脚本".into(),
                 description: "使用 JavaScript 处理上下行消息".into(),
-                params: form_spec("JavaScriptStep").defaults.clone(),
+                params: FORMS["JavaScriptStep"].defaults.clone(),
             },
         }
     }

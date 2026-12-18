@@ -36,7 +36,7 @@ export default function StepPar() {
             </Typography.Text>
             <RightOutlined />
           </summary>
-          <ProForm submitter={false}
+          <ProForm autoFocusFirstInput={false} submitter={false}
             initialValues={{ name: select.name, description: select.description }}
             onValuesChange={patch => setSelect({ ...select, ...patch })}>
             <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.taskName" defaultMessage="任务名称" />} />
@@ -44,7 +44,14 @@ export default function StepPar() {
           </ProForm>
         </details>
         {selected.map(node => {
-          const NodeForm = forms[`../../../stepForms/${node.type}.jsx`] ?? ProForm;
+          const NodeForm = forms[`../../../stepForms/${node.type}.jsx`];
+          if (!NodeForm) {
+            return (
+              <Typography.Text key={node.id} type="danger">
+                <FormattedMessage id="flow.stepPar.missingForm" defaultMessage="未找到节点表单：{type}" values={{ type: node.type }} />
+              </Typography.Text>
+            );
+          }
           return (
             <section className="property-card" key={node.id}>
               <Flex className="property-title" justify="space-between" align="center">
@@ -54,7 +61,7 @@ export default function StepPar() {
                 <Button danger size="small" type="text" icon={<DeleteOutlined />}
                   onClick={() => deleteElements({ nodes: [{ id: node.id }] })} />
               </Flex>
-              <NodeForm submitter={false} initialValues={node.data}
+              <NodeForm autoFocusFirstInput={false} submitter={false} initialValues={node.data}
                 onValuesChange={(_, values) => setSelect({
                   ...select,
                   nodes: select.nodes.map(item => item.id === node.id

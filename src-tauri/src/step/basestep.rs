@@ -25,7 +25,9 @@ impl BaseStep {
     {
         let value = self
             .node
-            .value(key)
+            .data
+            .params
+            .get(key)
             .ok_or_else(|| format!("step {} missing parameter: {key}", self.node.id))?;
         serde_json::from_value(value.clone())
             .map_err(|_| format!("step {} invalid parameter: {key}", self.node.id))
@@ -37,7 +39,9 @@ impl BaseStep {
         T: DeserializeOwned,
     {
         self.node
-            .value(key)
+            .data
+            .params
+            .get(key)
             .filter(|value| !value.is_null())
             .map(|value| {
                 serde_json::from_value(value.clone())

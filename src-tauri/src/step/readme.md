@@ -97,7 +97,7 @@ disinputstep -> serialportstep -> disoutputstep
 
 - 在 `src/stepForms/<节点类型>.jsx` 编写 ProForm。组件接收公共字段 children 和表单 props。Vite 按文件名注册，Rust 清单使用 include_str! 引入同一文件。
 - 构建时 SWC 提取静态字段名、JSON 字面量 initialValue 和必填标记。异步选项由前端获取，ProFormList 作为一个数组读取。
-- 拖入节点时复制初始参数。旧文件缺少参数时沿用当前默认值，显式的 0、false 和空列表优先。
+- 拖入节点时复制初始参数。导入和运行时直接读取保存的字段，不补齐缺失参数。
 - 运行前校验必填项，具体步骤通过 `base.get_data("port")` 读取参数。
 
 ## 文件说明
@@ -236,8 +236,6 @@ TCP 客户端步骤。
 - `end_flag`：结束符，16 进制字符串，例如 `0A0D`。设置为空或 `null` 时不检测结束符。
 - `host`：远端地址，例如 `127.0.0.1`。
 - `port`：远端端口。
-- `connect_timeout_ms`：连接超时时间。
-- `max_read_bytes`：单次最大读取字节数。
 
 建议执行逻辑：
 
@@ -267,7 +265,6 @@ TCP 服务端步骤。
 - `bind_addr`：监听地址，例如 `0.0.0.0` 或 `127.0.0.1`。
 - `port`：监听端口。
 - `end_flag`：可选结束符，用于处理粘包和拆包。
-- `max_read_bytes`：单次最大读取字节数。
 
 建议执行逻辑：
 

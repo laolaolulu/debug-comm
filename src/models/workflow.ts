@@ -31,20 +31,6 @@ export interface StepManifest {
   data: WorkflowNodeData;
 }
 
-// 打开旧模板时丢弃旧表单，缺失字段取当前内置默认值。
-const loadWorkflow = (workflow: Workflow, steps: StepManifest[]): Workflow => ({
-  ...workflow,
-  nodes: workflow.nodes.map(node => {
-    const { columns: _columns, ...values } = node.data;
-    // 旧 Modbus 模板只记录角色，补齐帧格式后再回显。
-    if (node.type === "ModbusStep" && (values.mode === "master" || values.mode === "slave")) {
-      values.mode += "_rtu";
-    }
-    const step = steps.find(item => item.type === node.type);
-    return { ...node, data: { ...structuredClone(step?.data), ...values } };
-  }),
-});
-
 interface WorkflowState {
   formRevision: number;
   reset: () => void;
@@ -104,10 +90,11 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   importWorkflow: (workflow) => {
-    const imported = loadWorkflow({
+    // 导入时只分配新任务 ID，节点参数原样保留。
+    const imported = cloneWorkflow({
       ...workflow,
       id: String(Date.now()),
-    }, get().steps);
+    });
     const { workflows } = get();
     const next = [...workflows, imported];
 
@@ -150,7 +137,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     const stored = await getStoreValue<Workflow[]>(WORKFLOWS_STORAGE_KEY, []);
     const steps = await invoke<StepManifest[]>("get_step_manifests").catch(() => []);
     const workflows = stored.length > 0
-      ? stored.map(workflow => loadWorkflow(workflow, steps))
+      ? stored
       : [createBlankWorkflow()];
     const selectedId = await getStoreValue<string | undefined>(
       SELECT_WORKFLOW_STORAGE_KEY,

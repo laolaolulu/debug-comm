@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
@@ -13,9 +13,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
 
-fn default_max_read_bytes() -> usize {
-    1024
-}
+const READ_BUFFER_SIZE: usize = 1024;
 
 type ClientWriters = Arc<Mutex<HashMap<usize, mpsc::UnboundedSender<Arc<Vec<u8>>>>>>;
 type ClientTasks = Arc<Mutex<Vec<JoinHandle<()>>>>;
@@ -25,7 +23,6 @@ pub struct TcpServerStep {
     end_flag: Arc<Option<Vec<u8>>>,
     bind_addr: String,
     port: u16,
-    max_read_bytes: usize,
     running: Arc<AtomicBool>,
     clients: ClientWriters,
     accept_task: Mutex<Option<JoinHandle<()>>>,
@@ -63,17 +60,11 @@ impl StepRuntime for TcpServerStep {
         );
         let bind_addr = base.get_data::<String>("bind_addr")?;
         let port = base.get_data::<u16>("port")?;
-        let max_read_bytes = base
-            .get_data::<usize>("max_read_bytes")
-            .unwrap_or_else(|_| default_max_read_bytes())
-            .max(1);
-
         Ok(Self {
             base,
             end_flag,
             bind_addr,
             port,
-            max_read_bytes,
             running: Arc::new(AtomicBool::new(false)),
             clients: Arc::new(Mutex::new(HashMap::new())),
             accept_task: Mutex::new(None),
@@ -106,7 +97,6 @@ impl StepRuntime for TcpServerStep {
         let running_for_accept = Arc::clone(&self.running);
         let clients_for_accept = Arc::clone(&self.clients);
         let end_flag = Arc::clone(&self.end_flag);
-        let max_read_bytes = self.max_read_bytes;
         let accept_task = async_runtime::spawn(async move {
             let mut next_client_id = 1_usize;
 
@@ -129,7 +119,7 @@ impl StepRuntime for TcpServerStep {
                 let end_flag_for_reader = Arc::clone(&end_flag);
 
                 let reader_task = async_runtime::spawn(async move {
-                    let mut read_buffer = vec![0_u8; max_read_bytes];
+                    let mut read_buffer = vec![0_u8; READ_BUFFER_SIZE];
                     let mut packet_buffer = Vec::<u8>::new();
 
                     loop {
@@ -229,7 +219,7 @@ impl StepManifestProvider for TcpServerStep {
                 description:
                     "监听本地 TCP 端口，接收客户端数据并发布上行消息，读取下行消息后广播写回客户端"
                         .into(),
-                params: form_spec("TcpServerStep").defaults.clone(),
+                params: FORMS["TcpServerStep"].defaults.clone(),
             },
         }
     }

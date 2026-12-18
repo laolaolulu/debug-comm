@@ -51,12 +51,12 @@
     "start": {
       "line": 42,
       "column": 44,
-      "index": 1982
+      "index": 2010
     },
     "end": {
       "line": 42,
       "column": 113,
-      "index": 2051
+      "index": 2079
     }
   },
   {
@@ -66,12 +66,27 @@
     "start": {
       "line": 43,
       "column": 109,
-      "index": 2166
+      "index": 2194
     },
     "end": {
       "line": 43,
       "column": 185,
-      "index": 2242
+      "index": 2270
+    }
+  },
+  {
+    "id": "flow.stepPar.missingForm",
+    "defaultMessage": "未找到节点表单：{type}",
+    "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
+    "start": {
+      "line": 51,
+      "column": 16,
+      "index": 2552
+    },
+    "end": {
+      "line": 51,
+      "column": 127,
+      "index": 2663
     }
   },
   {
@@ -79,14 +94,14 @@
     "defaultMessage": "节点名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 64,
+      "line": 71,
       "column": 48,
-      "index": 3336
+      "index": 3684
     },
     "end": {
-      "line": 64,
+      "line": 71,
       "column": 117,
-      "index": 3405
+      "index": 3753
     }
   },
   {
@@ -94,14 +109,14 @@
     "defaultMessage": "节点描述",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 65,
+      "line": 72,
       "column": 113,
-      "index": 3524
+      "index": 3872
     },
     "end": {
-      "line": 65,
+      "line": 72,
       "column": 189,
-      "index": 3600
+      "index": 3948
     }
   }
 ]

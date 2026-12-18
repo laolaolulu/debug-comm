@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{StepManifest, StepManifestData};
 use serde::Deserialize;
@@ -41,6 +41,7 @@ pub enum RegisterDataType {
 pub struct ModbusRegisterConfig {
     pub name: String,
     pub address: u16,
+    pub function_code: u8,
     pub data_type: RegisterDataType,
     pub default_value: Value,
 }
@@ -78,7 +79,7 @@ impl StepManifestProvider for ModbusStep {
             data: StepManifestData {
                 name: "Modbus 通信".into(),
                 description: "配置 Modbus 主从模式、字节序、寄存器顺序和寄存器地址列表。".into(),
-                params: form_spec("ModbusStep").defaults.clone(),
+                params: FORMS["ModbusStep"].defaults.clone(),
             },
         }
     }
@@ -91,6 +92,7 @@ struct RawModbusRegisterConfig {
     // 表单留空时保持原有的运行时默认地址。
     #[serde(default)]
     address: u16,
+    function_code: u8,
     data_type: String,
     #[serde(default = "default_register_value")]
     default_value: Value,
@@ -115,7 +117,17 @@ fn parse_config(base: &BaseStep) -> Result<ModbusStepConfig, String> {
         let data_type = parse_register_data_type(&raw.data_type)
             .map_err(|err| format!("modbusstep[{step_id}] register[{index}] {err}"))?;
 
+        // 01 和 02 共用位类型。
+        let bit = data_type == RegisterDataType::Coil;
+        let function_code = raw.function_code;
+        if !(1..=4).contains(&function_code) || (function_code <= 2) != bit {
+            return Err(format!(
+                "modbusstep[{step_id}] register[{index}] invalid function_code {function_code:02} for {}",
+                raw.data_type
+            ));
+        }
         registers.push(ModbusRegisterConfig {
+            function_code,
             name: raw.name,
             address: raw.address,
             data_type,
@@ -132,13 +144,13 @@ fn parse_config(base: &BaseStep) -> Result<ModbusStepConfig, String> {
     })
 }
 
-/// 模式决定角色和帧格式，旧配置默认沿用 RTU，不依赖下挂通信口。
+/// 模式决定角色和帧格式，不依赖下挂通信口。
 fn parse_mode(value: &str) -> Result<ModbusMode, String> {
     match value {
         "master_tcp" => Ok(ModbusMode::MasterTcp),
         "slave_tcp" => Ok(ModbusMode::SlaveTcp),
-        "master_rtu" | "master" => Ok(ModbusMode::MasterRtu),
-        "slave_rtu" | "slave" => Ok(ModbusMode::SlaveRtu),
+        "master_rtu" => Ok(ModbusMode::MasterRtu),
+        "slave_rtu" => Ok(ModbusMode::SlaveRtu),
         _ => Err(format!("invalid mode: {value}")),
     }
 }
@@ -196,8 +208,11 @@ mod tests {
         })
     }
 
-    fn base_with_params(params: HashMap<String, Value>) -> BaseStep {
+    // 模拟拖入节点后编辑指定参数。
+    fn base_with_params(overrides: HashMap<String, Value>) -> BaseStep {
         let manifest = ModbusStep::manifest();
+        let mut params = manifest.data.params;
+        params.extend(overrides);
         BaseStep::new(
             Arc::new(WorkflowNode {
                 id: "modbus-test".into(),
@@ -241,7 +256,7 @@ mod tests {
                 data: WorkflowNodeData {
                     name: manifest.data.name,
                     description: manifest.data.description,
-                    params: HashMap::new(),
+                    params: manifest.data.params,
                 },
             }),
             test_workflow(),
@@ -270,6 +285,7 @@ mod tests {
             {
                 "name": "bad",
                 "address": 1,
+                "function_code": 3,
                 "data_type": "U8",
                 "default_value": 0
             }
@@ -291,18 +307,21 @@ mod tests {
             {
                 "name": "bool",
                 "address": 1,
+                "function_code": 2,
                 "data_type": "Coil",
                 "default_value": true
             },
             {
                 "name": "text",
                 "address": 2,
+                "function_code": 3,
                 "data_type": "U16",
                 "default_value": "raw"
             },
             {
                 "name": "object",
                 "address": 3,
+                "function_code": 4,
                 "data_type": "F32",
                 "default_value": { "nested": 1 }
             }

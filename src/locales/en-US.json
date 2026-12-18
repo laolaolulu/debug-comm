@@ -2,6 +2,7 @@
   "flow.header.importSuccess": "File [{name}] imported successfully",
   "flow.header.invalidJsonFile": "File [{name}] is not JSON and was ignored",
   "flow.header.parseError": "Failed to parse file",
+  "flow.stepPar.missingForm": "Node form not found: {type}",
   "flow.stepPar.nodeDescription": "Node Description",
   "flow.stepPar.nodeName": "Node Name",
   "flow.stepPar.selectedCount": "{count} selected",

@@ -1,29 +1,47 @@
 import './ModbusStep.css';
 import { useRef } from 'react';
-import { Button, Flex, Space } from 'antd';
+import { Button, Flex, Form, Space } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ProForm,
+  ProFormDependency,
   ProFormDigit,
   ProFormList,
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
 
+const numericTypes = ['U16', 'I16', 'U32', 'I32', 'F32', 'U64', 'I64', 'F64'];
+const isBit = code => code === 1 || code === 2;
+
 // 节点业务字段与公共名称、描述共用同一个表单。
 export default function ModbusStepForm({ children, ...props }) {
   const intl = useIntl();
   const registers = useRef(null);
+  const [form] = Form.useForm();
+
+  // 切换功能码时同步当前行的类型和运行模板，保留兼容的数值类型。
+  const handleChange = (changed, values) => {
+    changed.registers?.forEach((patch, index) => {
+      if (!patch?.function_code) return;
+      const row = values.registers[index];
+      if (isBit(row.function_code) === (row.data_type === 'Coil')) return;
+      const type = isBit(row.function_code) ? 'Coil' : 'U16';
+      form.setFieldValue(['registers', index, 'data_type'], type);
+      values.registers[index] = { ...row, data_type: type };
+    });
+    props.onValuesChange(changed, values);
+  };
   const columns = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gridTemplateColumns: 'minmax(42px, 1fr) 48px 60px',
   };
   // 每行左侧控件与右侧控件共用边框。
   const compact = { style: { width: 'calc(100% + 1px)', minWidth: 0 } };
   const numeric = { ...compact, controls: false };
   return (
-    <ProForm {...props} submitter={false}>
+    <ProForm {...props} form={form} onValuesChange={handleChange} submitter={false}>
       {children}
       <div
         className='modbus-mode-row'
@@ -144,6 +162,7 @@ export default function ModbusStepForm({ children, ...props }) {
           onClick={() =>
             registers.current.add({
               name: '',
+              function_code: 3,
               data_type: 'U16',
             })
           }
@@ -152,19 +171,20 @@ export default function ModbusStepForm({ children, ...props }) {
         </Button>
       </Flex>
       <div style={{ overflowX: 'auto' }}>
-        <div style={{ minWidth: 148 }}>
+        <div style={{ minWidth: 176 }}>
           <ProFormList
             name='registers'
             actionRef={registers}
-            initialValue={[{ name: '', data_type: 'U16' }]}
+            initialValue={[{ name: '', function_code: 3, data_type: 'U16' }]}
             creatorButtonProps={false}
             copyIconProps={{ tooltipText: false }}
             deleteIconProps={{ tooltipText: false }}
-            containerStyle={{ flex: 1, minWidth: 0 }}
-            itemContainerRender={([name, address, type, value]) => (
+            containerStyle={{ flex: 1, width: '100%', minWidth: 0 }}
+            itemContainerRender={([name, address, code, type, value]) => (
               <Flex vertical className='modbus-register'>
                 <Space.Compact block size='small' style={columns}>
                   {name}
+                  {code}
                   {type}
                 </Space.Compact>
                 <Space.Compact block size='small' style={columns}>
@@ -211,29 +231,27 @@ export default function ModbusStepForm({ children, ...props }) {
               }}
             />
             <ProFormSelect
-              name='data_type'
-              placeholder={intl.formatMessage({
-                id: 'step.ModbusStep.data_type',
-                defaultMessage: '类型',
-              })}
+              name='function_code'
               allowClear={false}
-              fieldProps={{
-                style: { width: '100%', minWidth: 0 },
-                popupMatchSelectWidth: false,
-              }}
+              fieldProps={{ ...compact, popupMatchSelectWidth: false }}
               formItemProps={{ noStyle: true }}
-              options={[
-                'Coil',
-                'U16',
-                'I16',
-                'U32',
-                'I32',
-                'F32',
-                'U64',
-                'I64',
-                'F64',
-              ].map((value) => ({ label: value, value }))}
+              options={[1, 2, 3, 4].map(value => ({ label: '0' + value, value }))}
             />
+            <ProFormDependency name={['function_code']}>
+              {({ function_code }) => (
+                <ProFormSelect
+                  name='data_type'
+                  placeholder={intl.formatMessage({
+                    id: 'step.ModbusStep.data_type',
+                    defaultMessage: '类型',
+                  })}
+                  allowClear={false}
+                  fieldProps={{ style: { width: '100%', minWidth: 0 }, popupMatchSelectWidth: false }}
+                  formItemProps={{ noStyle: true }}
+                  options={(isBit(function_code) ? ['Coil'] : numericTypes).map(value => ({ label: value, value }))}
+                />
+              )}
+            </ProFormDependency>
             <ProFormDigit
               name='default_value'
               placeholder={intl.formatMessage({

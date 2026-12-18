@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
@@ -197,7 +197,7 @@ impl StepManifestProvider for TcpClientStep {
                 name: "TCP 客户端".into(),
                 description:
                     "主动连接远端 TCP 服务，读取上级消息并写入连接，读到返回数据后向上级发布".into(),
-                params: form_spec("TcpClientStep").defaults.clone(),
+                params: FORMS["TcpClientStep"].defaults.clone(),
             },
         }
     }

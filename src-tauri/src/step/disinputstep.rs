@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{value_to_bytes, StepManifest, StepManifestData};
 use serde::Deserialize;
@@ -86,7 +86,7 @@ impl StepManifestProvider for DisInputStep {
             data: StepManifestData {
                 name: "发送数据窗口".into(),
                 description: "接收前端发送事件，按 step id 向下发布消息".into(),
-                params: form_spec("DisInputStep").defaults.clone(),
+                params: FORMS["DisInputStep"].defaults.clone(),
             },
         }
     }

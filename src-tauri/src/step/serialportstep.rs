@@ -1,4 +1,4 @@
-use crate::step::model::form_spec;
+use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
     find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
@@ -43,20 +43,22 @@ impl SerialPortStep {
         }
     }
 
+    /// 按串口表单的校验位选项解析。
     fn parse_parity(value: &str) -> Result<serialport::Parity, String> {
-        match value.to_lowercase().as_str() {
-            "none" | "no" => Ok(serialport::Parity::None),
+        match value {
+            "none" => Ok(serialport::Parity::None),
             "odd" => Ok(serialport::Parity::Odd),
             "even" => Ok(serialport::Parity::Even),
             _ => Err(format!("unsupported parity: {value}")),
         }
     }
 
+    /// 按串口表单的控制流选项解析。
     fn parse_flow_control(value: &str) -> Result<serialport::FlowControl, String> {
-        match value.to_lowercase().as_str() {
-            "none" | "no" => Ok(serialport::FlowControl::None),
-            "software" | "xonxoff" => Ok(serialport::FlowControl::Software),
-            "hardware" | "rtscts" => Ok(serialport::FlowControl::Hardware),
+        match value {
+            "none" => Ok(serialport::FlowControl::None),
+            "software" => Ok(serialport::FlowControl::Software),
+            "hardware" => Ok(serialport::FlowControl::Hardware),
             _ => Err(format!("unsupported flow_control: {value}")),
         }
     }
@@ -215,7 +217,7 @@ impl StepManifestProvider for SerialPortStep {
             data: StepManifestData {
                 name: "串口通信".into(),
                 description: "读取上级消息并写入串口，串口收到数据后再向上级发布消息".into(),
-                params: form_spec("SerialPortStep").defaults.clone(),
+                params: FORMS["SerialPortStep"].defaults.clone(),
             },
         }
     }
