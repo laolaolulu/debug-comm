@@ -1,3 +1,4 @@
+import { usePanelLayout } from '../../../models/panelLayout';
 import { ClearOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -196,13 +197,16 @@ const OutputPanel = ({
 export default () => {
   const select = useWorkflowStore((state) => state.select);
   const nodes = select.nodes.filter((node) => node.type === "DisOutputStep"||node.type === "JavaScriptStep");
+  // 按工作流和节点顺序恢复各窗口的宽度。
+  const layoutKey = JSON.stringify([select.id, 'Output', ...nodes.map(node => node.id)]);
+  const { sizes, save } = usePanelLayout(layoutKey);
 
   return nodes.length === 0 ? (
     <Empty />
   ) : (
-    <Splitter style={{ height: "100%" }}>
-      {nodes.map((node) => (
-        <Splitter.Panel key={node.id}>
+    <Splitter key={layoutKey} onResizeEnd={save} style={{ height: "100%" }}>
+      {nodes.map((node, index) => (
+        <Splitter.Panel key={node.id} defaultSize={sizes[index]}>
           <OutputPanel node={node} workflow={select} />
         </Splitter.Panel>
       ))}

@@ -36,6 +36,10 @@ const loadWorkflow = (workflow: Workflow, steps: StepManifest[]): Workflow => ({
   ...workflow,
   nodes: workflow.nodes.map(node => {
     const { columns: _columns, ...values } = node.data;
+    // 旧 Modbus 模板只记录角色，补齐帧格式后再回显。
+    if (node.type === "ModbusStep" && (values.mode === "master" || values.mode === "slave")) {
+      values.mode += "_rtu";
+    }
     const step = steps.find(item => item.type === node.type);
     return { ...node, data: { ...structuredClone(step?.data), ...values } };
   }),

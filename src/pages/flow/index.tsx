@@ -1,3 +1,4 @@
+import { usePanelLayout } from '../../models/panelLayout';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './index.css';
@@ -39,14 +40,17 @@ export const nodeType = defineMessages({
   },
 });
 
+// 恢复上次拖动后的面板布局。
 export default () => {
+  const { ready, sizes, save } = usePanelLayout('designer');
+  if (!ready) return null;
   return (
     <Flex vertical>
       <Header />
       <ReactFlowProvider>
-        <Splitter>
+        <Splitter onResizeEnd={save}>
           <Splitter.Panel
-            defaultSize={200}
+            defaultSize={sizes[0] ?? 200}
             min={150}
             max={300}
             style={{ overflow: 'visible', zIndex: 10 }}
@@ -56,7 +60,7 @@ export default () => {
           <Splitter.Panel style={{ height: 'calc(100vh - 100px)' }}>
             <StepFlow />
           </Splitter.Panel>
-          <Splitter.Panel defaultSize={200} min={150} max={400}>
+          <Splitter.Panel defaultSize={sizes[2] ?? 200} min={150} max={400}>
             <StepPar />
           </Splitter.Panel>
         </Splitter>

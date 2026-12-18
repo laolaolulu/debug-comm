@@ -6,8 +6,10 @@ use serde_json::Value;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModbusMode {
-    Master,
-    Slave,
+    MasterTcp,
+    SlaveTcp,
+    MasterRtu,
+    SlaveRtu,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,6 +88,8 @@ impl StepManifestProvider for ModbusStep {
 struct RawModbusRegisterConfig {
     #[serde(default)]
     name: String,
+    // 表单留空时保持原有的运行时默认地址。
+    #[serde(default)]
     address: u16,
     data_type: String,
     #[serde(default = "default_register_value")]
@@ -128,10 +132,13 @@ fn parse_config(base: &BaseStep) -> Result<ModbusStepConfig, String> {
     })
 }
 
+/// 模式决定角色和帧格式，旧配置默认沿用 RTU，不依赖下挂通信口。
 fn parse_mode(value: &str) -> Result<ModbusMode, String> {
     match value {
-        "master" => Ok(ModbusMode::Master),
-        "slave" => Ok(ModbusMode::Slave),
+        "master_tcp" => Ok(ModbusMode::MasterTcp),
+        "slave_tcp" => Ok(ModbusMode::SlaveTcp),
+        "master_rtu" | "master" => Ok(ModbusMode::MasterRtu),
+        "slave_rtu" | "slave" => Ok(ModbusMode::SlaveRtu),
         _ => Err(format!("invalid mode: {value}")),
     }
 }
@@ -215,7 +222,7 @@ mod tests {
     fn default_manifest_initial_values_parse() {
         let config = parse_config(&base_with_params(HashMap::new())).unwrap();
 
-        assert_eq!(config.mode, ModbusMode::Master);
+        assert_eq!(config.mode, ModbusMode::MasterRtu);
         assert_eq!(config.scan_interval_ms, 1000);
         assert_eq!(config.endian, Endian::BigEndian);
         assert_eq!(config.word_order, WordOrder::Normal);

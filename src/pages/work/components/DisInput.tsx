@@ -1,3 +1,4 @@
+import { usePanelLayout } from '../../../models/panelLayout';
 import { ClearOutlined, SendOutlined } from '@ant-design/icons';
 import { emit } from '@tauri-apps/api/event';
 import {
@@ -210,6 +211,9 @@ export default () => {
   const select = useWorkflowStore((state) => state.select);
   const intl = useIntl();
   const nodes = select.nodes.filter((node) => node.type === 'DisInputStep');
+  // 按工作流和节点顺序恢复各窗口的宽度。
+  const layoutKey = JSON.stringify([select.id, 'Input', ...nodes.map(node => node.id)]);
+  const { sizes, save } = usePanelLayout(layoutKey);
 
   if (nodes.length === 0) {
     return (
@@ -224,9 +228,9 @@ export default () => {
   }
 
   return (
-    <Splitter style={{ height: '100%' }}>
-      {nodes.map((node) => (
-        <Splitter.Panel key={node.id}>
+    <Splitter key={layoutKey} onResizeEnd={save} style={{ height: '100%' }}>
+      {nodes.map((node, index) => (
+        <Splitter.Panel key={node.id} defaultSize={sizes[index]}>
           <InputPanel node={node} />
         </Splitter.Panel>
       ))}
