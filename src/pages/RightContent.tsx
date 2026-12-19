@@ -4,7 +4,8 @@ import {
   GlobalOutlined,
 } from "@ant-design/icons";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
+import { invoke } from "@tauri-apps/api/core";
+import { check, Update } from "@tauri-apps/plugin-updater";
 import { App, Button, Dropdown, MenuProps, Space, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocaleStore } from "../models/locale";
@@ -14,7 +15,7 @@ import { useIntl } from "react-intl";
 const isTauriRuntime = () => "__TAURI_INTERNALS__" in window;
 
 export default () => {
-  const { locale, setLocale } = useLocaleStore();
+  const { locale, ready, setLocale } = useLocaleStore();
   const intl = useIntl();
   const { message, modal } = App.useApp();
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -22,7 +23,7 @@ export default () => {
 
   const checkForUpdates = useCallback(
     async (manual = false) => {
-      if (!isTauriRuntime() || checkingUpdate) {
+      if (!ready || !isTauriRuntime() || checkingUpdate) {
         return;
       }
 
@@ -37,7 +38,15 @@ export default () => {
       }
 
       try {
-        const update = await check({ timeout: 30000 });
+        const update = locale === "zh-CN"
+          ? await invoke<ConstructorParameters<typeof Update>[0] | null>("check_cnb_update")
+              .then(metadata => metadata && new Update(metadata))
+          : await check({ timeout: 30000 });
+        if (useLocaleStore.getState().locale !== locale) {
+          message.destroy(messageKey);
+          await update?.close();
+          return;
+        }
 
         if (!update) {
           if (manual) {
@@ -70,6 +79,7 @@ export default () => {
           ),
           okText: intl.formatMessage({ id: "update.install", defaultMessage: "安装更新" }),
           cancelText: intl.formatMessage({ id: "update.later", defaultMessage: "稍后" }),
+          onCancel: () => update.close(),
           onOk: async () => {
             let downloaded = 0;
             let contentLength = 0;
@@ -134,17 +144,17 @@ export default () => {
         setCheckingUpdate(false);
       }
     },
-    [checkingUpdate, intl, message, modal],
+    [checkingUpdate, intl, message, modal, locale, ready],
   );
 
   useEffect(() => {
-    if (startupCheckedRef.current) {
+    if (!ready || startupCheckedRef.current) {
       return;
     }
 
     startupCheckedRef.current = true;
     void checkForUpdates(false);
-  }, [checkForUpdates]);
+  }, [checkForUpdates, ready]);
 
   const items: MenuProps["items"] = useMemo(
     () =>
