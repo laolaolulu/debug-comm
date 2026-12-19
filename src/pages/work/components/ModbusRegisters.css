@@ -1,8 +1,8 @@
 .modbus-panel {
   display: flex;
   flex-direction: column;
-  height: calc(100% - 10px);
-  margin: 0 10px 10px;
+  height: calc(100% - 20px);
+  margin: 10px;
   padding: 10px 12px;
   gap: 10px;
   background: #fff;
@@ -11,9 +11,36 @@
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
+/* 表头与数据行分离：只有数据区滚动，表头始终固定 */
+.modbus-table-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 表头与数据行分表，保证滚动条只出现在数据区且两表列宽一致 */
+.modbus-table-head,
+.modbus-table-body {
+  scrollbar-gutter: stable;
+}
+
+.modbus-table-head {
+  flex: none;
+  overflow: hidden;
+}
+
+.modbus-table-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .modbus-panel table {
   width: 100%;
   border-spacing: 0;
+  table-layout: fixed;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -26,9 +53,6 @@
 }
 
 .modbus-panel th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background: #f6f8fa;
   font-weight: 500;
 }

@@ -1,5 +1,4 @@
 import ModbusPollPanel from "./ModbusPollPanel";
-import ModbusSlavePanel from "./ModbusSlavePanel";
 import { usePanelLayout } from '../../../models/panelLayout';
 import { usePanelMode } from '../../../models/panelMode';
 import { ClearOutlined } from "@ant-design/icons";
@@ -95,10 +94,10 @@ const OutputPanel = ({
   return (
     <div
       style={{
-        height: "calc(100% - 10px)",
+        height: "calc(100% - 20px)",
         display: "flex",
         flexDirection: "column",
-        margin: "0 10px 10px 10px",
+        margin: 10,
         padding: "10px 12px",
         background: "#fff",
         border: "1px solid #d9d9d9",
@@ -201,7 +200,10 @@ const OutputPanel = ({
 
 export default () => {
   const select = useWorkflowStore((state) => state.select);
-  const nodes = select.nodes.filter((node) => ["DisOutputStep", "JavaScriptStep", "ModbusPollStep", "ModbusSlaveStep"].includes(node.type ?? ""));
+  // Modbus 面板靠前，其余按工作流节点顺序
+  const nodes = select.nodes
+    .filter((node) => ["DisOutputStep", "JavaScriptStep", "ModbusPollStep"].includes(node.type ?? ""))
+    .sort((a, b) => Number(b.type === "ModbusPollStep") - Number(a.type === "ModbusPollStep"));
   // 按工作流和节点顺序恢复各窗口的宽度。
   const layoutKey = JSON.stringify([select.id, 'Output', ...nodes.map(node => node.id)]);
   const { sizes, save } = usePanelLayout(layoutKey);
@@ -214,8 +216,6 @@ export default () => {
         <Splitter.Panel key={node.id} defaultSize={sizes[index]}>
           {node.type === "ModbusPollStep" ? (
             <ModbusPollPanel node={node} workflowId={select.id} />
-          ) : node.type === "ModbusSlaveStep" ? (
-            <ModbusSlavePanel node={node} workflowId={select.id} />
           ) : (
             <OutputPanel node={node} workflow={select} />
           )}

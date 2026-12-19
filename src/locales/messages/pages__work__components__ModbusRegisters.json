@@ -4,14 +4,14 @@
     "defaultMessage": "名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 59,
-      "column": 18,
-      "index": 1945
+      "line": 63,
+      "column": 24,
+      "index": 2103
     },
     "end": {
-      "line": 59,
-      "column": 80,
-      "index": 2007
+      "line": 63,
+      "column": 86,
+      "index": 2165
     }
   },
   {
@@ -19,14 +19,14 @@
     "defaultMessage": "地址",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 60,
-      "column": 18,
-      "index": 2031
+      "line": 64,
+      "column": 24,
+      "index": 2195
     },
     "end": {
-      "line": 60,
-      "column": 83,
-      "index": 2096
+      "line": 64,
+      "column": 89,
+      "index": 2260
     }
   },
   {
@@ -34,14 +34,14 @@
     "defaultMessage": "功能码",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 61,
-      "column": 18,
-      "index": 2120
+      "line": 65,
+      "column": 24,
+      "index": 2290
     },
     "end": {
-      "line": 61,
-      "column": 81,
-      "index": 2183
+      "line": 65,
+      "column": 87,
+      "index": 2353
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "类型",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 62,
-      "column": 18,
-      "index": 2207
+      "line": 66,
+      "column": 24,
+      "index": 2383
     },
     "end": {
-      "line": 62,
-      "column": 85,
-      "index": 2274
+      "line": 66,
+      "column": 91,
+      "index": 2450
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "值",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 63,
-      "column": 18,
-      "index": 2298
+      "line": 67,
+      "column": 24,
+      "index": 2480
     },
     "end": {
-      "line": 63,
-      "column": 88,
-      "index": 2368
+      "line": 67,
+      "column": 94,
+      "index": 2550
     }
   },
   {
@@ -79,29 +79,14 @@
     "defaultMessage": "确认",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 106,
-      "column": 30,
-      "index": 4999
+      "line": 118,
+      "column": 36,
+      "index": 5717
     },
     "end": {
-      "line": 106,
-      "column": 95,
-      "index": 5064
-    }
-  },
-  {
-    "id": "work.modbus.stopped",
-    "defaultMessage": "启动工作流后可修改寄存器值",
-    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
-    "start": {
-      "line": 122,
-      "column": 30,
-      "index": 5560
-    },
-    "end": {
-      "line": 122,
-      "column": 106,
-      "index": 5636
+      "line": 118,
+      "column": 101,
+      "index": 5782
     }
   }
 ]

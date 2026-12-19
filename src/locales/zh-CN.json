@@ -106,7 +106,6 @@
   "work.modbus.hint": "切换开关直接下发，点击数值修改并确认。02、04 只读。",
   "work.modbus.interval": "扫描周期 {ms} ms",
   "work.modbus.slave": "修改从站当前值，主站下次读取时生效。",
-  "work.modbus.stopped": "启动工作流后可修改寄存器值",
   "work.output.clearWithCount": "清空 ({count})",
   "work.startErrors.confirmTitle": "Some nodes failed to start. Continue?",
   "work.startErrors.continue": "Continue",

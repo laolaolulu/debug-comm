@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useMsgStore } from '../../../models/msgstore';
 import { useWorkflowStore } from '../../../models/workflow';
+import ModbusSlavePanel from './ModbusSlavePanel';
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -212,7 +213,10 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
 export default () => {
   const select = useWorkflowStore((state) => state.select);
   const intl = useIntl();
-  const nodes = select.nodes.filter((node) => node.type === 'DisInputStep');
+  // Modbus 面板靠前，其余按工作流节点顺序
+  const nodes = select.nodes
+    .filter((node) => node.type === 'DisInputStep' || node.type === 'ModbusSlaveStep')
+    .sort((a, b) => Number(b.type === 'ModbusSlaveStep') - Number(a.type === 'ModbusSlaveStep'));
   // 按工作流和节点顺序恢复各窗口的宽度。
   const layoutKey = JSON.stringify([select.id, 'Input', ...nodes.map(node => node.id)]);
   const { sizes, save } = usePanelLayout(layoutKey);
@@ -233,7 +237,9 @@ export default () => {
     <Splitter key={layoutKey} onResizeEnd={save} style={{ height: '100%' }}>
       {nodes.map((node, index) => (
         <Splitter.Panel key={node.id} defaultSize={sizes[index]}>
-          <InputPanel key={select.id} node={node} />
+          {node.type === 'ModbusSlaveStep'
+            ? <ModbusSlavePanel node={node} workflowId={select.id} />
+            : <InputPanel key={select.id} node={node} />}
         </Splitter.Panel>
       ))}
     </Splitter>
