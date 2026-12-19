@@ -17,7 +17,6 @@ declare global {
   type WorkflowStartError = {
     stepId: string;
     stepName: string;
-    stepType: string;
     message: string;
   };
 

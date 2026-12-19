@@ -54,7 +54,6 @@ export default function ModbusSlavePanel({ node, workflowId }: ModbusPanelProps)
           : <FormattedMessage id="step.modbus.mode.slave_rtu" defaultMessage="从站 RTU" />}</Tag>
         <Tag><FormattedMessage id="step.modbus.local" defaultMessage="本站站号" /> {String(node.data.slave_id)}</Tag>
       </>}
-      status={<FormattedMessage id="work.modbus.slave" defaultMessage="修改从站当前值，主站下次读取时生效。" />}
     />
   );
 }

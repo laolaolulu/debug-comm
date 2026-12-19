@@ -58,20 +58,5 @@
       "column": 64,
       "index": 2621
     }
-  },
-  {
-    "id": "work.modbus.hint",
-    "defaultMessage": "切换开关直接下发，点击数值修改并确认。02、04 只读。",
-    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
-    "start": {
-      "line": 59,
-      "column": 8,
-      "index": 2697
-    },
-    "end": {
-      "line": 59,
-      "column": 96,
-      "index": 2785
-    }
   }
 ]

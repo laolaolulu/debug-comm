@@ -1,7 +1,7 @@
 [
   {
     "id": "work.startErrors.description",
-    "defaultMessage": "The following nodes failed to start:",
+    "defaultMessage": "以下节点启动失败：",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 19,
@@ -11,22 +11,22 @@
     "end": {
       "line": 22,
       "column": 6,
-      "index": 758
+      "index": 731
     }
   },
   {
     "id": "work.message.stopped",
-    "defaultMessage": "任务已停止：{workflowId}",
+    "defaultMessage": "任务已停止：{workflowName}",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 62,
       "column": 18,
-      "index": 2082
+      "index": 2042
     },
     "end": {
       "line": 66,
       "column": 20,
-      "index": 2281
+      "index": 2241
     }
   },
   {
@@ -36,132 +36,132 @@
     "start": {
       "line": 73,
       "column": 12,
-      "index": 2442
+      "index": 2402
     },
     "end": {
       "line": 73,
       "column": 74,
-      "index": 2504
+      "index": 2464
     }
   },
   {
     "id": "work.message.started",
-    "defaultMessage": "Task started: {workflowId}",
+    "defaultMessage": "任务已启动：{workflowName}",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 88,
       "column": 22,
-      "index": 3031
+      "index": 2991
     },
     "end": {
       "line": 92,
       "column": 24,
-      "index": 3254
+      "index": 3206
     }
   },
   {
     "id": "work.message.noStartedNode",
-    "defaultMessage": "No node was started",
+    "defaultMessage": "没有节点被启动",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 96,
       "column": 22,
-      "index": 3367
+      "index": 3319
     },
     "end": {
       "line": 99,
       "column": 24,
-      "index": 3529
+      "index": 3469
     }
   },
   {
     "id": "work.startErrors.failedTitle",
-    "defaultMessage": "Task start failed",
+    "defaultMessage": "任务启动失败",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 108,
       "column": 22,
-      "index": 3750
+      "index": 3690
     },
     "end": {
       "line": 111,
       "column": 24,
-      "index": 3912
+      "index": 3841
     }
   },
   {
     "id": "work.startErrors.confirmTitle",
-    "defaultMessage": "Some nodes failed to start. Continue?",
+    "defaultMessage": "部分节点启动失败，是否继续？",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 120,
       "column": 20,
-      "index": 4178
+      "index": 4107
     },
     "end": {
       "line": 123,
       "column": 22,
-      "index": 4355
+      "index": 4261
     }
   },
   {
     "id": "work.startErrors.continue",
-    "defaultMessage": "Continue",
+    "defaultMessage": "继续",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 127,
       "column": 20,
-      "index": 4490
+      "index": 4396
     },
     "end": {
       "line": 130,
       "column": 22,
-      "index": 4634
+      "index": 4534
     }
   },
   {
     "id": "work.startErrors.stop",
-    "defaultMessage": "No",
+    "defaultMessage": "否",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 133,
       "column": 20,
-      "index": 4711
+      "index": 4611
     },
     "end": {
       "line": 136,
       "column": 22,
-      "index": 4845
+      "index": 4744
     }
   },
   {
     "id": "work.message.startedWithErrors",
-    "defaultMessage": "Task started with some failed nodes: {workflowId}",
+    "defaultMessage": "任务已启动，但有部分节点启动失败：{workflowName}",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 143,
       "column": 20,
-      "index": 5024
+      "index": 4923
     },
     "end": {
       "line": 147,
       "column": 22,
-      "index": 5272
+      "index": 5151
     }
   },
   {
     "id": "work.message.startCancelled",
-    "defaultMessage": "Task ended: {workflowId}",
+    "defaultMessage": "任务已取消：{workflowName}",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\Header.tsx",
     "start": {
       "line": 153,
       "column": 20,
-      "index": 5493
+      "index": 5372
     },
     "end": {
       "line": 157,
       "column": 22,
-      "index": 5713
+      "index": 5586
     }
   },
   {
@@ -171,12 +171,12 @@
     "start": {
       "line": 165,
       "column": 12,
-      "index": 5895
+      "index": 5768
     },
     "end": {
       "line": 165,
       "column": 75,
-      "index": 5958
+      "index": 5831
     }
   },
   {
@@ -186,12 +186,12 @@
     "start": {
       "line": 174,
       "column": 18,
-      "index": 6179
+      "index": 6052
     },
     "end": {
       "line": 177,
       "column": 20,
-      "index": 6307
+      "index": 6180
     }
   },
   {
@@ -201,12 +201,12 @@
     "start": {
       "line": 185,
       "column": 10,
-      "index": 6460
+      "index": 6333
     },
     "end": {
       "line": 185,
       "column": 76,
-      "index": 6526
+      "index": 6399
     }
   }
 ]

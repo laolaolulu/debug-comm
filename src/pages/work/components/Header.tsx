@@ -18,15 +18,12 @@ const renderStartErrors = (errors: WorkflowStartError[]) => (
   <div style={{ maxHeight: 360, overflow: 'auto' }}>
     <FormattedMessage
       id='work.startErrors.description'
-      defaultMessage='The following nodes failed to start:'
+      defaultMessage='以下节点启动失败：'
     />
     <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
       {errors.map((error) => (
         <li key={error.stepId} style={{ marginBottom: 8 }}>
-          <div>
-            <strong>{error.stepName}</strong>
-            <span>{` (${error.stepType}, ${error.stepId})`}</span>
-          </div>
+          <strong>{error.stepName || error.stepId}</strong>
           <div style={{ color: '#cf1322', wordBreak: 'break-word' }}>
             {error.message}
           </div>
@@ -64,8 +61,8 @@ export default () => {
                 message.success(
                   <FormattedMessage
                     id='work.message.stopped'
-                    defaultMessage='任务已停止：{workflowId}'
-                    values={{ workflowId: select.id }}
+                    defaultMessage='任务已停止：{workflowName}'
+                    values={{ workflowName: select.name }}
                   />,
                 );
               } catch (error) {
@@ -90,15 +87,15 @@ export default () => {
                     message.success(
                       <FormattedMessage
                         id='work.message.started'
-                        defaultMessage='Task started: {workflowId}'
-                        values={{ workflowId: select.id }}
+                        defaultMessage='任务已启动：{workflowName}'
+                        values={{ workflowName: select.name }}
                       />,
                     );
                   } else {
                     message.error(
                       <FormattedMessage
                         id='work.message.noStartedNode'
-                        defaultMessage='No node was started'
+                        defaultMessage='没有节点被启动'
                       />,
                     );
                   }
@@ -110,7 +107,7 @@ export default () => {
                     title: (
                       <FormattedMessage
                         id='work.startErrors.failedTitle'
-                        defaultMessage='Task start failed'
+                        defaultMessage='任务启动失败'
                       />
                     ),
                     content: renderStartErrors(result.errors),
@@ -122,20 +119,20 @@ export default () => {
                   title: (
                     <FormattedMessage
                       id='work.startErrors.confirmTitle'
-                      defaultMessage='Some nodes failed to start. Continue?'
+                      defaultMessage='部分节点启动失败，是否继续？'
                     />
                   ),
                   content: renderStartErrors(result.errors),
                   okText: (
                     <FormattedMessage
                       id='work.startErrors.continue'
-                      defaultMessage='Continue'
+                      defaultMessage='继续'
                     />
                   ),
                   cancelText: (
                     <FormattedMessage
                       id='work.startErrors.stop'
-                      defaultMessage='No'
+                      defaultMessage='否'
                     />
                   ),
                 });
@@ -145,8 +142,8 @@ export default () => {
                   message.success(
                     <FormattedMessage
                       id='work.message.startedWithErrors'
-                      defaultMessage='Task started with some failed nodes: {workflowId}'
-                      values={{ workflowId: select.id }}
+                      defaultMessage='任务已启动，但有部分节点启动失败：{workflowName}'
+                      values={{ workflowName: select.name }}
                     />,
                   );
                 } else {
@@ -155,8 +152,8 @@ export default () => {
                   message.success(
                     <FormattedMessage
                       id='work.message.startCancelled'
-                      defaultMessage='Task ended: {workflowId}'
-                      values={{ workflowId: select.id }}
+                      defaultMessage='任务已取消：{workflowName}'
+                      values={{ workflowName: select.name }}
                     />,
                   );
                 }

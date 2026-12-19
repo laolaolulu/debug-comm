@@ -12,11 +12,9 @@ export default function ModbusPollPanel({ node, workflowId }: ModbusPanelProps) 
   const rows = node.data.registers as Register[];
   const tcp = node.data.mode === "tcp";
   const [values, setValues] = useState<Record<number, string>>({});
-  const [frame, setFrame] = useState("");
 
   useEffect(() => {
     setValues({});
-    setFrame("");
     if (!running) return;
     let active = true;
     const subscription = listen<{
@@ -33,7 +31,7 @@ export default function ModbusPollPanel({ node, workflowId }: ModbusPanelProps) 
   }, [workflowId, node.id, running]);
 
   const write = async (index: number, value: string) => {
-    const bytes = await invoke<number[]>("write_modbus_register", {
+    await invoke<number[]>("write_modbus_register", {
       workflowId, stepId: node.id, index, value,
       target: {
         register: rows[index], mode: node.data.mode, slave_id: node.data.slave_id,
@@ -41,7 +39,6 @@ export default function ModbusPollPanel({ node, workflowId }: ModbusPanelProps) 
       },
     });
     setValues(previous => ({ ...previous, [index]: value }));
-    setFrame(bytes.map(byte => byte.toString(16).padStart(2, "0")).join(" ").toUpperCase());
   };
 
   return (
@@ -55,8 +52,6 @@ export default function ModbusPollPanel({ node, workflowId }: ModbusPanelProps) 
         <Tag><FormattedMessage id="work.modbus.interval" defaultMessage="扫描周期 {ms} ms"
           values={{ ms: String(node.data.scan_interval_ms) }} /></Tag>
       </>}
-      status={frame ? <span>TX · {frame}</span> :
-        <FormattedMessage id="work.modbus.hint" defaultMessage="切换开关直接下发，点击数值修改并确认。02、04 只读。" />}
     />
   );
 }

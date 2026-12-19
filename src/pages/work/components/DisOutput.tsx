@@ -12,9 +12,9 @@ import {
   Typography,
 } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { FormattedMessage } from "react-intl";
-import { useMsgStore } from "../../../models/msgstore";
+import { useMsgStore, type MsgData } from "../../../models/msgstore";
 import { useWorkflowStore } from "../../../models/workflow";
 
 const textDecoder = new TextDecoder();
@@ -45,6 +45,59 @@ const getRelatedSendStepIds = (workflow: Workflow, outputStepId: string) => {
   ];
 };
 
+// 缓存窗口滚动时复用已有行，避免重复解码、格式化历史报文。
+const keys = new WeakMap<MsgData, number>();
+let nextKey = 0;
+function messageKey(item: MsgData) {
+  if (!keys.has(item)) keys.set(item, ++nextKey);
+  return keys.get(item);
+}
+
+const LogRow = memo(function LogRow({ item, mode, isSend, name }: {
+  item: MsgData;
+  mode: string;
+  isSend: boolean;
+  name?: string;
+}) {
+  const msg = toBytes(item.msg);
+  return (
+    <div
+      style={{
+        borderBottom: "1px solid #f0f0f0",
+        padding: "7px 0",
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        display: "flex",
+        justifyContent: isSend ? "flex-end" : "flex-start",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "78%",
+          padding: "6px 8px",
+          border: `1px solid ${isSend ? "#ffd8bf" : "#d6e4ff"}`,
+          borderRadius: 6,
+          background: isSend ? "#fff7e6" : "#f0f5ff",
+        }}
+      >
+        <Flex justify="space-between" gap={8} wrap="wrap">
+          <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+            {dayjs(item.time).format("YYYY-MM-DD HH:mm:ss.SSS")}
+          </Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+            {name} · {msg.length} B
+          </Typography.Text>
+        </Flex>
+        <div style={{ marginTop: 4 }}>
+          {mode === "hex"
+            ? bytesToHex(msg)
+            : textDecoder.decode(msg)}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 const OutputPanel = ({
   node,
   workflow,
@@ -54,7 +107,8 @@ const OutputPanel = ({
 }) => {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = usePanelMode(workflow.id, node.id);
-  const { msgdata, clearStep } = useMsgStore();
+  const msgdata = useMsgStore(state => state.msgdata[workflow.id]);
+  const clearStep = useMsgStore(state => state.clearStep);
 
   const { items, sendStepIdSet, nodeNameById } = useMemo(() => {
     const sendStepIds = getRelatedSendStepIds(workflow, node.id);
@@ -66,11 +120,8 @@ const OutputPanel = ({
         workflowNode.data.name || workflowNode.id,
       ]),
     );
-    const items = msgdata
-      .filter(
-        (item) =>
-          item.taskId === workflow.id && sessionStepIdSet.has(item.stepId),
-      )
+    const items = [...sessionStepIdSet]
+      .flatMap(id => msgdata?.[id] ?? [])
       .sort((a, b) => a.time - b.time);
 
     return { items, sendStepIdSet, nodeNameById };
@@ -81,13 +132,14 @@ const OutputPanel = ({
   );
 
   useEffect(() => {
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       const list = listRef.current;
       if (list) {
         list.scrollTop = list.scrollHeight;
       }
     });
-  }, [items.length, mode !== undefined]);
+    return () => cancelAnimationFrame(frame);
+  }, [items[items.length - 1], mode]);
 
   if (!mode) return null;
 
@@ -151,47 +203,10 @@ const OutputPanel = ({
         {items.length === 0 ? (
           <Empty />
         ) : (
-          items.map((item, index) => {
-            const isSend = sendStepIdSet.has(item.stepBy);
-            const msg = toBytes(item.msg);
-            return (
-              <div
-                key={index}
-                style={{
-                  borderBottom: "1px solid #f0f0f0",
-                  padding: "7px 0",
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                  display: "flex",
-                  justifyContent: isSend ? "flex-end" : "flex-start",
-                }}
-              >
-                <div
-                  style={{
-                    maxWidth: "78%",
-                    padding: "6px 8px",
-                    border: `1px solid ${isSend ? "#ffd8bf" : "#d6e4ff"}`,
-                    borderRadius: 6,
-                    background: isSend ? "#fff7e6" : "#f0f5ff",
-                  }}
-                >
-                  <Flex justify="space-between" gap={8} wrap="wrap">
-                    <Typography.Text type="secondary" style={{ fontSize: 11 }}>
-                      {dayjs(item.time).format("YYYY-MM-DD HH:mm:ss.SSS")}
-                    </Typography.Text>
-                    <Typography.Text type="secondary" style={{ fontSize: 11 }}>
-                      {nodeNameById.get(item.stepBy)} · {msg.length} B
-                    </Typography.Text>
-                  </Flex>
-                  <div style={{ marginTop: 4 }}>
-                    {mode === "hex"
-                      ? bytesToHex(msg)
-                      : textDecoder.decode(msg)}
-                  </div>
-                </div>
-              </div>
-            );
-          })
+          items.map(item => (
+            <LogRow key={messageKey(item)} item={item} mode={mode}
+              isSend={sendStepIdSet.has(item.stepBy)} name={nodeNameById.get(item.stepBy)} />
+          ))
         )}
       </div>
     </div>

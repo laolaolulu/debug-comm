@@ -1,5 +1,6 @@
-import { App, Button, Empty, Flex, Input, InputNumber, Popover, Switch, Typography } from "antd";
-import { useRef, useState, type ReactNode } from "react";
+import { App, Button, Empty, Flex, InputNumber, Popover, Switch, Table, Typography } from "antd";
+import type { TableProps } from "antd";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 import "./ModbusRegisters.css";
 
@@ -17,19 +18,38 @@ type Props = {
   running: boolean;
   values: Record<number, string>;
   tags: ReactNode;
-  status: ReactNode;
   canEdit: (row: Register) => boolean;
   onEdit: (index: number, value: string) => Promise<void>;
 };
 
+type Row = Register & { index: number };
+
 // 共用编辑控件，外部数据刷新时保留正在编辑的草稿。
-export default function ModbusRegisters({ node, running, values, tags, status, canEdit, onEdit }: Props) {
+export default function ModbusRegisters({ node, running, values, tags, canEdit, onEdit }: Props) {
   const { message } = App.useApp();
   const rows = node.data.registers as Register[];
   const [pending, setPending] = useState<number>();
   const [editing, setEditing] = useState<number>();
   const [draft, setDraft] = useState("");
-  const headRef = useRef<HTMLDivElement>(null);
+  // 先给非零初值，避免 scroll.y=0 时数据区被压成 0 高度
+  const [scrollY, setScrollY] = useState(120);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // 容器高度减去表头实际高度，得到数据区滚动高度
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const update = () => {
+      const height = el.clientHeight;
+      if (!height) return; // 容器尚未布局完成时保留当前值
+      const head = el.querySelector(".ant-table-thead");
+      setScrollY(Math.max(1, height - (head?.clientHeight ?? 0)));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const send = async (index: number, value: string) => {
     if (pending !== undefined) return;
     setPending(index);
@@ -43,6 +63,99 @@ export default function ModbusRegisters({ node, running, values, tags, status, c
     }
   };
 
+  const columns: TableProps<Row>["columns"] = [
+    {
+      title: <FormattedMessage id="step.modbus.name" defaultMessage="名称" />,
+      dataIndex: "name",
+      render: (name: string) => name || "—",
+    },
+    {
+      title: <FormattedMessage id="step.modbus.address" defaultMessage="地址" />,
+      dataIndex: "address",
+      render: (address?: number) => address ?? "—",
+    },
+    {
+      title: <FormattedMessage id="work.modbus.code" defaultMessage="功能码" />,
+      dataIndex: "function_code",
+      render: (code: number) => String(code).padStart(2, "0"),
+    },
+    {
+      title: <FormattedMessage id="step.modbus.data_type" defaultMessage="类型" />,
+      dataIndex: "data_type",
+    },
+    {
+      title: <FormattedMessage id="step.modbus.default_value" defaultMessage="值" />,
+      key: "value",
+      width: 150,
+      render: (_, row) => {
+        const { index } = row;
+        const writable = canEdit(row);
+        const value = values[index] ?? String(row.default_value ?? "");
+        const disabled = !writable || !running || row.address == null || pending !== undefined;
+        const label = row.name || String(row.address ?? row.data_type);
+        const display = (
+          <span style={{ display: "block" }} onClickCapture={event => {
+            // 步进按钮在按下时提交，只有点击数值才触发 Popover。
+            if (!(event.target instanceof HTMLInputElement)) event.stopPropagation();
+          }}>
+            <InputNumber<string> mode="spinner" size="small" stringMode value={value || null} aria-label={label}
+              style={{ width: "100%" }}
+              styles={{ input: {  cursor: disabled ? "default" : "pointer" } }}
+              controls={writable} readOnly={!writable} disabled={writable && disabled}
+              keyboard={false} changeOnWheel={false}
+              onFocusCapture={event => {
+                // 仅锁定原生输入框，保留 InputNumber 的步进功能。
+                if (event.target instanceof HTMLInputElement) event.target.readOnly = true;
+              }}
+              onPressEnter={() => {
+                if (!disabled) {
+                  setDraft(value);
+                  setEditing(index);
+                }
+              }}
+              onStep={next => {
+                if (!disabled) void send(index, String(next));
+              }} />
+          </span>
+        );
+        return row.data_type === "Coil" ? (
+          <Switch checkedChildren="true" unCheckedChildren="false" aria-label={label}
+            checked={value === "true" || value === "1"} disabled={disabled}
+            loading={pending === index} onChange={checked => send(index, String(checked))} />
+        ) : writable && running && row.address != null ? (
+          <Popover trigger="click" placement="topRight"
+            open={editing === index}
+            onOpenChange={open => {
+              if (pending !== undefined) return;
+              if (open && editing !== index) {
+                setDraft(value);
+                setEditing(index);
+              } else if (!open) {
+                setEditing(current => current === index ? undefined : current);
+              }
+            }}
+            content={
+              <Flex gap={8}>
+                <InputNumber<string> stringMode controls={false} aria-label={label}
+                  style={{ width: 100 }} value={draft || null} disabled={disabled}
+                  onChange={next => setDraft(next ?? "")}
+                  onPressEnter={event => {
+                    if (draft && !disabled && !event.repeat && !event.nativeEvent.isComposing)
+                      void send(index, draft);
+                  }} />
+                <Button type="primary" loading={pending === index} disabled={!draft || disabled}
+                  onClick={() => send(index, draft)}>
+                  <FormattedMessage id="work.modbus.confirm" defaultMessage="确认" />
+                </Button>
+              </Flex>
+            }>
+            {display}
+          </Popover>
+        ) : display;
+      },
+    },
+  ];
+
   return (
     <section className="modbus-panel">
       <Flex align="center" gap={8} wrap>
@@ -53,93 +166,17 @@ export default function ModbusRegisters({ node, running, values, tags, status, c
           {tags}
         </Flex>
       </Flex>
-      <div className="modbus-table-scroll">
-        {!rows.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : (
-          <>
-            <div className="modbus-table-head" ref={headRef}>
-              <table>
-                <thead>
-                  <tr>
-                    <th><FormattedMessage id="step.modbus.name" defaultMessage="名称" /></th>
-                    <th><FormattedMessage id="step.modbus.address" defaultMessage="地址" /></th>
-                    <th><FormattedMessage id="work.modbus.code" defaultMessage="功能码" /></th>
-                    <th><FormattedMessage id="step.modbus.data_type" defaultMessage="类型" /></th>
-                    <th><FormattedMessage id="step.modbus.default_value" defaultMessage="值" /></th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-            <div className="modbus-table-body" onScroll={event => {
-              if (headRef.current) headRef.current.scrollLeft = event.currentTarget.scrollLeft;
-            }}>
-              <table>
-                <tbody>
-                  {rows.map((row, index) => {
-                    const writable = canEdit(row);
-                    const value = values[index] ?? String(row.default_value ?? "");
-                    const disabled = !writable || !running || row.address == null || pending !== undefined;
-                    const label = row.name || String(row.address ?? row.data_type);
-                    const display = <Input size="small" readOnly value={value} placeholder="—"
-                      aria-label={label} style={{ cursor: disabled ? "default" : "pointer" }} />;
-                    return (
-                      <tr key={index}>
-                        <td>{row.name || "—"}</td>
-                        <td>{row.address ?? "—"}</td>
-                        <td>{String(row.function_code).padStart(2, "0")}</td>
-                        <td>{row.data_type}</td>
-                        <td>
-                          {row.data_type === "Coil" ? (
-                            <Switch checkedChildren="true" unCheckedChildren="false" aria-label={label}
-                              checked={value === "true" || value === "1"} disabled={disabled}
-                              loading={pending === index} onChange={checked => send(index, String(checked))} />
-                          ) : writable && running && row.address != null ? (
-                            <Popover trigger="click" placement="topRight"
-                              open={editing === index}
-                              onOpenChange={open => {
-                                if (pending !== undefined) return;
-                                if (open && editing !== index) {
-                                  setDraft(value);
-                                  setEditing(index);
-                                } else if (!open) {
-                                  setEditing(current => current === index ? undefined : current);
-                                }
-                              }}
-                              content={
-                                <Flex gap={8}>
-                                  <InputNumber<string> stringMode controls={false} aria-label={label}
-                                    style={{ width: 180 }} value={draft || null} disabled={disabled}
-                                    onChange={next => setDraft(next ?? "")}
-                                    onPressEnter={event => {
-                                      if (draft && !disabled && !event.repeat && !event.nativeEvent.isComposing)
-                                        void send(index, draft);
-                                    }} />
-                                  <Button type="primary" loading={pending === index} disabled={!draft || disabled}
-                                    onClick={() => send(index, draft)}>
-                                    <FormattedMessage id="work.modbus.confirm" defaultMessage="确认" />
-                                  </Button>
-                                </Flex>
-                              }>
-                              {display}
-                            </Popover>
-                          ) : display}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+      <div ref={wrapRef} className="modbus-table-wrap">
+        <Table<Row>
+          size="small"
+          pagination={false}
+          columns={columns}
+          dataSource={rows.map((row, index) => ({ ...row, index }))}
+          rowKey="index"
+          scroll={{ y: scrollY }}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
+        />
       </div>
-      {running && (
-        <Flex align="center" gap={12} wrap>
-          <Typography.Text type="secondary" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
-            {status}
-          </Typography.Text>
-        </Flex>
-      )}
     </section>
   );
 }
-

@@ -11,61 +11,12 @@
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
-/* 表头与数据行分离：只有数据区滚动，表头始终固定 */
-.modbus-table-scroll {
-  display: flex;
-  flex-direction: column;
+.modbus-table-wrap {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
 }
 
-/* 表头与数据行分表，保证滚动条只出现在数据区且两表列宽一致 */
-.modbus-table-head,
-.modbus-table-body {
-  scrollbar-gutter: stable;
+/* rc-table 在 scroll.y 模式下强制 overflow-y:scroll，改为 auto 以便内容不足时自动隐藏滚动条 */
+.modbus-table-wrap .ant-table-body {
+  overflow-y: auto !important;
 }
-
-.modbus-table-head {
-  flex: none;
-  overflow: hidden;
-}
-
-.modbus-table-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.modbus-panel table {
-  width: 100%;
-  border-spacing: 0;
-  table-layout: fixed;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.modbus-panel th, .modbus-panel td {
-  padding: 7px 8px;
-  border-bottom: 1px solid #f0f0f0;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.modbus-panel th {
-  background: #f6f8fa;
-  font-weight: 500;
-}
-
-.modbus-panel tbody tr:hover { background: #f0f7ff; }
-.modbus-panel tr > :last-child {
-  box-sizing: border-box;
-  width: 100px;
-  max-width: 100px;
-}
-
-.modbus-panel td:last-child > :is(.ant-switch, .ant-input) {
-  width: 100%;
-  max-width: 100%;
-}
-.modbus-panel input { text-align: right; }

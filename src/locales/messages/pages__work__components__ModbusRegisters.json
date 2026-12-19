@@ -4,14 +4,14 @@
     "defaultMessage": "名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 63,
-      "column": 24,
-      "index": 2103
+      "line": 69,
+      "column": 13,
+      "index": 2198
     },
     "end": {
-      "line": 63,
-      "column": 86,
-      "index": 2165
+      "line": 69,
+      "column": 75,
+      "index": 2260
     }
   },
   {
@@ -19,14 +19,14 @@
     "defaultMessage": "地址",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 64,
-      "column": 24,
-      "index": 2195
+      "line": 74,
+      "column": 13,
+      "index": 2358
     },
     "end": {
-      "line": 64,
-      "column": 89,
-      "index": 2260
+      "line": 74,
+      "column": 78,
+      "index": 2423
     }
   },
   {
@@ -34,14 +34,14 @@
     "defaultMessage": "功能码",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 65,
-      "column": 24,
-      "index": 2290
+      "line": 79,
+      "column": 13,
+      "index": 2531
     },
     "end": {
-      "line": 65,
-      "column": 87,
-      "index": 2353
+      "line": 79,
+      "column": 76,
+      "index": 2594
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "类型",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 66,
-      "column": 24,
-      "index": 2383
+      "line": 84,
+      "column": 13,
+      "index": 2719
     },
     "end": {
-      "line": 66,
-      "column": 91,
-      "index": 2450
+      "line": 84,
+      "column": 80,
+      "index": 2786
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "值",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 67,
-      "column": 24,
-      "index": 2480
+      "line": 88,
+      "column": 13,
+      "index": 2844
     },
     "end": {
-      "line": 67,
-      "column": 94,
-      "index": 2550
+      "line": 88,
+      "column": 83,
+      "index": 2914
     }
   },
   {
@@ -79,14 +79,14 @@
     "defaultMessage": "确认",
     "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
     "start": {
-      "line": 118,
-      "column": 36,
-      "index": 5717
+      "line": 126,
+      "column": 18,
+      "index": 4947
     },
     "end": {
-      "line": 118,
-      "column": 101,
-      "index": 5782
+      "line": 126,
+      "column": 83,
+      "index": 5012
     }
   }
 ]

@@ -32,6 +32,8 @@ pub struct Workflow {
 pub struct WorkflowStartError {
     #[serde(rename = "stepId")]
     pub step_id: String,
+    #[serde(rename = "stepName")]
+    pub step_name: String,
     pub message: String,
 }
 
@@ -78,6 +80,7 @@ impl Workflow {
             let Some(form) = super::model::FORMS.get(&node.r#type) else {
                 errors.push(WorkflowStartError {
                     step_id: node.id.clone(),
+                    step_name: node.data.name.clone(),
                     message: format!("未找到节点表单：{}", node.r#type),
                 });
                 continue;
@@ -92,6 +95,7 @@ impl Workflow {
                 if missing {
                     errors.push(WorkflowStartError {
                         step_id: node.id.clone(),
+                        step_name: node.data.name.clone(),
                         message: format!("节点「{}」缺少必填参数 {key}，请先配置", node.data.name),
                     });
                 }
@@ -109,6 +113,7 @@ impl Workflow {
                         step.close();
                         errors.push(WorkflowStartError {
                             step_id: node.id.clone(),
+                            step_name: node.data.name.clone(),
                             message,
                         });
                     } else {
@@ -118,6 +123,7 @@ impl Workflow {
                 Err(message) => {
                     errors.push(WorkflowStartError {
                         step_id: node.id.clone(),
+                        step_name: node.data.name.clone(),
                         message,
                     });
                 }

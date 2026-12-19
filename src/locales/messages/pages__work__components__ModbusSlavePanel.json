@@ -43,20 +43,5 @@
       "column": 78,
       "index": 2508
     }
-  },
-  {
-    "id": "work.modbus.slave",
-    "defaultMessage": "修改从站当前值，主站下次读取时生效。",
-    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusSlavePanel.tsx",
-    "start": {
-      "line": 57,
-      "column": 14,
-      "index": 2569
-    },
-    "end": {
-      "line": 57,
-      "column": 93,
-      "index": 2648
-    }
   }
 ]

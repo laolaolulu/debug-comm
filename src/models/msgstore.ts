@@ -3,7 +3,7 @@ import Dexie, { type Table } from "dexie";
 import { create } from "zustand";
 
 const DB_NAME = "debug-com-msg";
-const OLDER_PAGE_SIZE = 100;
+const RECENT_LIMIT = 100;
 
 export type MsgData = {
   taskId: string;
@@ -42,11 +42,9 @@ class MsgDatabase extends Dexie {
 
 type MsgState = {
   /** 当前加载到前端内存里的消息列表，界面按 taskId/stepId 自己筛选。 */
-  msgdata: MsgData[];
+  msgdata: Record<string, Record<string, MsgData[]>>;
   /** IndexedDB 中每个 taskId + stepId 的消息总数，用于清空按钮计数。*/
   msgcount: Record<string, Record<string, number>>;
-  /** 应用启动时调用一次：注册 Tauri 消息监听，并恢复每组最新消息。*/
-  hydrate: () => Promise<void>;
   /** 统一写入入口：写 IndexedDB 后同步追加到内存 state。*/
   appendMessage: (record: RawMsgData) => Promise<void>;
   /** 清空单个 step 的消息。*/
@@ -55,42 +53,41 @@ type MsgState = {
 
 const db = new MsgDatabase();
 
-const readLatestMessagesGroupByStep = async () => {
-  const rows: Record<string, Record<string, MsgData[]>> = {};
-  const counts: Record<string, Record<string, number>> = {};
+const index = "[taskId+stepId+time]";
+const stepLogs = (taskId: string, stepId: string) => db.msgdata.where(index)
+  .between([taskId, stepId, Dexie.minKey], [taskId, stepId, Dexie.maxKey]);
 
-  await db.msgdata
-    .orderBy("[taskId+stepId+time]")
-    .reverse()
-    .each((data) => {
-      const { taskId, stepId } = data;
-      counts[taskId] = counts[taskId] ?? {};
-      counts[taskId][stepId] = (counts[taskId][stepId] ?? 0) + 1;
+// 按索引跳到下一组，只读取每个节点最近的日志正文。
+const readLatestMessagesGroupByStep = () => db.transaction("r", db.msgdata, async () => {
+  const msgdata: MsgState["msgdata"] = {};
+  const msgcount: MsgState["msgcount"] = {};
+  let first = await db.msgdata.orderBy(index).first();
+  while (first) {
+    const { taskId, stepId } = first;
+    const recent = await stepLogs(taskId, stepId).reverse().limit(RECENT_LIMIT).toArray();
+    (msgdata[taskId] ??= {})[stepId] = recent.reverse().map(normalizeMessage);
+    (msgcount[taskId] ??= {})[stepId] = await stepLogs(taskId, stepId).count();
+    first = await db.msgdata.where(index).above([taskId, stepId, Dexie.maxKey]).first();
+  }
+  return { msgdata, msgcount };
+});
 
-      rows[taskId] = rows[taskId] ?? {};
-      rows[taskId][stepId] = rows[taskId][stepId] ?? [];
-
-      if (rows[taskId][stepId].length < OLDER_PAGE_SIZE) {
-        rows[taskId][stepId].unshift(data);
-      }
-    });
-
-  return {
-    msgdata: Object.values(rows).flatMap((stepMap) =>
-      Object.values(stepMap).flat(),
-    ),
-    counts,
-  };
-};
-
-export const useMsgStore = create<MsgState>((set, get) => ({
-  msgdata: [],
+export const useMsgStore = create<MsgState>((set) => ({
+  msgdata: {},
   msgcount: {},
   appendMessage: async (record) => {
+    await ready;
     const message = normalizeMessage(record);
     await db.msgdata.add(message);
     set((state) => ({
-      msgdata: [...state.msgdata, message].sort((a, b) => a.time - b.time),
+      msgdata: {
+        ...state.msgdata,
+        [message.taskId]: {
+          ...state.msgdata[message.taskId],
+          [message.stepId]: [...(state.msgdata[message.taskId]?.[message.stepId] ?? []), message]
+            .sort((a, b) => a.time - b.time).slice(-RECENT_LIMIT),
+        },
+      },
       msgcount: {
         ...state.msgcount,
         [message.taskId]: {
@@ -102,14 +99,13 @@ export const useMsgStore = create<MsgState>((set, get) => ({
   },
 
   clearStep: async (taskId, stepId) => {
-    await db.msgdata
-      .where("[taskId+stepId+time]")
-      .between([taskId, stepId, Dexie.minKey], [taskId, stepId, Dexie.maxKey])
-      .delete();
+    await ready;
+    await stepLogs(taskId, stepId).delete();
     set((state) => ({
-      msgdata: state.msgdata.filter(
-        (item) => item.taskId !== taskId || item.stepId !== stepId,
-      ),
+      msgdata: {
+        ...state.msgdata,
+        [taskId]: { ...state.msgdata[taskId], [stepId]: [] },
+      },
       msgcount: {
         ...state.msgcount,
         [taskId]: {
@@ -119,18 +115,13 @@ export const useMsgStore = create<MsgState>((set, get) => ({
       },
     }));
   },
-  hydrate: async () => {
-    await listen<RawMsgData>("workflow-step-message", ({ payload }) => {
-      void get().appendMessage(payload);
-    });
-
-    const { msgdata, counts } = await readLatestMessagesGroupByStep();
-
-    set({
-      msgdata: msgdata.map(normalizeMessage),
-      msgcount: counts,
-    });
-  },
 }));
 
-void useMsgStore.getState().hydrate();
+// 恢复完成前到达的消息等待快照，避免覆盖刚收到的日志。
+const ready = readLatestMessagesGroupByStep().then(snapshot => useMsgStore.setState(snapshot));
+const subscription = listen<RawMsgData>("workflow-step-message", ({ payload }) => {
+  void useMsgStore.getState().appendMessage(payload);
+});
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => { void subscription.then(unlisten => unlisten()); });
+}
