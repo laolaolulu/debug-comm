@@ -2,7 +2,8 @@ use crate::step::basestep::{StepManifestProvider, StepRuntime};
 use crate::step::disinputstep::DisInputStep;
 use crate::step::disoutputstep::DisOutputStep;
 use crate::step::javascriptstep::JavaScriptStep;
-use crate::step::modbusstep::ModbusStep;
+use crate::step::modbuspollstep::ModbusPollStep;
+use crate::step::modbusslavestep::ModbusSlaveStep;
 use crate::step::model::{MsgType, StepManifest, StepMsg, WorkflowDefinition, WorkflowNode};
 use crate::step::serialportstep::SerialPortStep;
 use crate::step::tcpclientstep::TcpClientStep;
@@ -49,7 +50,8 @@ impl Workflow {
             TcpClientStep::manifest(),
             TcpServerStep::manifest(),
             SerialPortStep::manifest(),
-            ModbusStep::manifest(),
+            ModbusPollStep::manifest(),
+            ModbusSlaveStep::manifest(),
             JavaScriptStep::manifest(),
         ]
     }
@@ -234,10 +236,8 @@ impl Workflow {
                 let step: Arc<dyn StepRuntime> = TcpServerStep::new(node, workflow)?;
                 Ok(step)
             }
-            "ModbusStep" => {
-                let step: Arc<dyn StepRuntime> = ModbusStep::new(node, workflow)?;
-                Ok(step)
-            }
+            "ModbusPollStep" => Ok(ModbusPollStep::new(node, workflow)?),
+            "ModbusSlaveStep" => Ok(ModbusSlaveStep::new(node, workflow)?),
             "JavaScriptStep" => {
                 let step: Arc<dyn StepRuntime> = JavaScriptStep::new(node, workflow)?;
                 Ok(step)
@@ -303,6 +303,24 @@ impl Workflow {
         }
 
         sorted
+    }
+
+    /// 每个连接独立分发数据，接收窗口仍能看到同一份原始消息。
+    pub(super) fn receive_client(
+        &self, source: &str, bytes: &[u8], buffers: &mut HashMap<String, Vec<u8>>,
+    ) -> Result<Vec<Vec<u8>>, String> {
+        let mut msg = StepMsg {
+            step_id: source.to_owned(),
+            action: MsgType::Up,
+            to_step: None,
+            msg: serde_json::to_value(bytes).map_err(|err| err.to_string())?,
+        };
+        let mut replies = Vec::new();
+        for (id, target) in self.message_targets(&msg) {
+            msg.to_step = Some(id.clone());
+            replies.extend(target.read_connection(&msg, buffers.entry(id).or_default()));
+        }
+        Ok(replies)
     }
 
     /// 根据消息方向找到需要触发的相邻步骤。

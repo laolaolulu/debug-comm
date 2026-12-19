@@ -1,0 +1,227 @@
+[
+  {
+    "id": "step.modbus.mode",
+    "defaultMessage": "模式",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 111,
+      "column": 12,
+      "index": 3957
+    },
+    "end": {
+      "line": 111,
+      "column": 74,
+      "index": 4019
+    }
+  },
+  {
+    "id": "step.modbus.slave_id",
+    "defaultMessage": "站号",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 123,
+      "column": 23,
+      "index": 4405
+    },
+    "end": {
+      "line": 123,
+      "column": 89,
+      "index": 4471
+    }
+  },
+  {
+    "id": "step.modbus.endian",
+    "defaultMessage": "字节序",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 147,
+      "column": 12,
+      "index": 5092
+    },
+    "end": {
+      "line": 150,
+      "column": 14,
+      "index": 5197
+    }
+  },
+  {
+    "id": "step.modbus.endian.BigEndian",
+    "defaultMessage": "大端",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 154,
+      "column": 42,
+      "index": 5312
+    },
+    "end": {
+      "line": 157,
+      "column": 13,
+      "index": 5413
+    }
+  },
+  {
+    "id": "step.modbus.endian.LittleEndian",
+    "defaultMessage": "小端",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 158,
+      "column": 45,
+      "index": 5461
+    },
+    "end": {
+      "line": 161,
+      "column": 13,
+      "index": 5565
+    }
+  },
+  {
+    "id": "step.modbus.word_order",
+    "defaultMessage": "字序",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 171,
+      "column": 12,
+      "index": 5803
+    },
+    "end": {
+      "line": 174,
+      "column": 14,
+      "index": 5911
+    }
+  },
+  {
+    "id": "step.modbus.word_order.Normal",
+    "defaultMessage": "正常",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 178,
+      "column": 39,
+      "index": 6020
+    },
+    "end": {
+      "line": 181,
+      "column": 13,
+      "index": 6122
+    }
+  },
+  {
+    "id": "step.modbus.word_order.Swapped",
+    "defaultMessage": "交换",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 182,
+      "column": 40,
+      "index": 6165
+    },
+    "end": {
+      "line": 185,
+      "column": 13,
+      "index": 6268
+    }
+  },
+  {
+    "id": "step.modbus.registers",
+    "defaultMessage": "寄存器地址列表",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 190,
+      "column": 8,
+      "index": 6396
+    },
+    "end": {
+      "line": 193,
+      "column": 10,
+      "index": 6496
+    }
+  },
+  {
+    "id": "step.addRegister",
+    "defaultMessage": "添加",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 206,
+      "column": 10,
+      "index": 6788
+    },
+    "end": {
+      "line": 206,
+      "column": 72,
+      "index": 6850
+    }
+  },
+  {
+    "id": "step.modbus.reorder",
+    "defaultMessage": "拖拽排序，或按空格键后用上下方向键移动",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 245,
+      "column": 46,
+      "index": 8542
+    },
+    "end": {
+      "line": 248,
+      "column": 21,
+      "index": 8675
+    }
+  },
+  {
+    "id": "step.modbus.name",
+    "defaultMessage": "名称",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 264,
+      "column": 50,
+      "index": 9209
+    },
+    "end": {
+      "line": 267,
+      "column": 19,
+      "index": 9316
+    }
+  },
+  {
+    "id": "step.modbus.address",
+    "defaultMessage": "地址",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 274,
+      "column": 50,
+      "index": 9579
+    },
+    "end": {
+      "line": 277,
+      "column": 19,
+      "index": 9689
+    }
+  },
+  {
+    "id": "step.modbus.data_type",
+    "defaultMessage": "类型",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 296,
+      "column": 54,
+      "index": 10511
+    },
+    "end": {
+      "line": 299,
+      "column": 23,
+      "index": 10635
+    }
+  },
+  {
+    "id": "step.modbus.default_value",
+    "defaultMessage": "值",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 309,
+      "column": 50,
+      "index": 11163
+    },
+    "end": {
+      "line": 312,
+      "column": 19,
+      "index": 11278
+    }
+  }
+]

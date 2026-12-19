@@ -171,6 +171,15 @@ fn main() {
             json!({"defaults": fields.defaults, "required":fields.required}),
         );
     }
+    // 两种角色共用寄存器表单，分别叠加节点 JSX 中的专属参数。
+    let shared = forms.remove("ModbusForm").expect("missing ModbusForm.jsx");
+    for role in ["ModbusPollStep", "ModbusSlaveStep"] {
+        let form = forms.get_mut(role).expect("missing Modbus role form");
+        form["defaults"].as_object_mut().unwrap()
+            .extend(shared["defaults"].as_object().unwrap().clone());
+        form["required"].as_array_mut().unwrap()
+            .extend(shared["required"].as_array().unwrap().iter().cloned());
+    }
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("forms.json");
     fs::write(output, serde_json::to_vec(&forms).unwrap()).unwrap();
     tauri_build::build()

@@ -23,9 +23,13 @@ export const nodeType = defineMessages({
     id: 'node.type.SerialPortStep',
     defaultMessage: '串口通信',
   },
-  ModbusStep: {
-    id: 'node.type.ModbusStep',
-    defaultMessage: 'Modbus 通信',
+  ModbusPollStep: {
+    id: 'node.type.ModbusPollStep',
+    defaultMessage: 'Modbus 主站',
+  },
+  ModbusSlaveStep: {
+    id: 'node.type.ModbusSlaveStep',
+    defaultMessage: 'Modbus 从站',
   },
   TcpClientStep: {
     id: 'node.type.TcpClientStep',

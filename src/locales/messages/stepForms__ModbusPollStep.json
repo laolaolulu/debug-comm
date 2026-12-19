@@ -1,0 +1,17 @@
+[
+  {
+    "id": "step.modbus.scan_interval_ms",
+    "defaultMessage": "扫描周期(ms)",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusPollStep.jsx",
+    "start": {
+      "line": 11,
+      "column": 15,
+      "index": 329
+    },
+    "end": {
+      "line": 11,
+      "column": 95,
+      "index": 409
+    }
+  }
+]

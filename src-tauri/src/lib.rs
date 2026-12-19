@@ -27,8 +27,8 @@ fn write_modbus_register(
     let step = Workflow::running_step(&workflow_id, &step_id)
         .ok_or_else(|| format!("节点 {step_id} 未运行"))?;
     let modbus = (step.as_ref() as &dyn std::any::Any)
-        .downcast_ref::<step::modbusstep::ModbusStep>()
-        .ok_or_else(|| format!("节点 {step_id} 不是 Modbus 节点"))?;
+        .downcast_ref::<step::modbuspollstep::ModbusPollStep>()
+        .ok_or_else(|| format!("节点 {step_id} 不是 Modbus 主站"))?;
     // 运行中编辑过模板时，防止同一行号指向不同地址或使用不同字序。
     let params = &modbus.base.node.data.params;
     if target["register"] != params["registers"][index]
@@ -37,6 +37,26 @@ fn write_modbus_register(
         return Err(format!("节点 {step_id} 的配置已变化，请重新启动工作流"));
     }
     modbus.write_register(index, value.trim())
+}
+
+/// 读取或修改运行中的从站数据，避免设计器重排后写到错误的寄存器。
+#[tauri::command]
+fn modbus_slave_values(
+    workflow_id: String,
+    step_id: String,
+    target: serde_json::Value,
+    edit: Option<(usize, String)>,
+) -> Result<std::collections::HashMap<usize, String>, String> {
+    let step = Workflow::running_step(&workflow_id, &step_id)
+        .ok_or_else(|| format!("节点 {step_id} 未运行"))?;
+    let modbus = (step.as_ref() as &dyn std::any::Any)
+        .downcast_ref::<step::modbusslavestep::ModbusSlaveStep>()
+        .ok_or_else(|| format!("节点 {step_id} 不是 Modbus 从站"))?;
+    let params = &modbus.base.node.data.params;
+    if ["registers", "mode", "slave_id", "endian", "word_order"].iter().any(|key| target[*key] != params[*key]) {
+        return Err(format!("节点 {step_id} 的配置已变化，请重新启动工作流"));
+    }
+    modbus.slave_values(edit)
 }
 
 /// 停止工作流。
@@ -81,6 +101,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             start_workflow,
             write_modbus_register,
+            modbus_slave_values,
             stop_workflow,
             get_workflow_ids,
             get_serial_ports,

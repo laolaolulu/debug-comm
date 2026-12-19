@@ -6,12 +6,12 @@
     "start": {
       "line": 25,
       "column": 10,
-      "index": 1062
+      "index": 1067
     },
     "end": {
       "line": 25,
       "column": 76,
-      "index": 1128
+      "index": 1133
     }
   },
   {
@@ -21,12 +21,12 @@
     "start": {
       "line": 28,
       "column": 10,
-      "index": 1212
+      "index": 1217
     },
     "end": {
       "line": 28,
       "column": 128,
-      "index": 1330
+      "index": 1335
     }
   },
   {
@@ -36,12 +36,12 @@
     "start": {
       "line": 35,
       "column": 14,
-      "index": 1585
+      "index": 1590
     },
     "end": {
       "line": 35,
       "column": 83,
-      "index": 1654
+      "index": 1659
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "任务名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 42,
+      "line": 45,
       "column": 44,
-      "index": 2010
+      "index": 2156
     },
     "end": {
-      "line": 42,
+      "line": 45,
       "column": 113,
-      "index": 2079
+      "index": 2225
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "任务描述",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 43,
+      "line": 46,
       "column": 109,
-      "index": 2194
+      "index": 2340
     },
     "end": {
-      "line": 43,
+      "line": 46,
       "column": 185,
-      "index": 2270
+      "index": 2416
     }
   },
   {
@@ -79,14 +79,14 @@
     "defaultMessage": "未找到节点表单：{type}",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 51,
+      "line": 54,
       "column": 16,
-      "index": 2552
+      "index": 2698
     },
     "end": {
-      "line": 51,
+      "line": 54,
       "column": 127,
-      "index": 2663
+      "index": 2809
     }
   },
   {
@@ -94,14 +94,14 @@
     "defaultMessage": "节点名称",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 71,
+      "line": 74,
       "column": 48,
-      "index": 3684
+      "index": 3830
     },
     "end": {
-      "line": 71,
+      "line": 74,
       "column": 117,
-      "index": 3753
+      "index": 3899
     }
   },
   {
@@ -109,14 +109,14 @@
     "defaultMessage": "节点描述",
     "file": "D:\\project\\debug-comm\\src\\pages\\flow\\components\\StepPar.tsx",
     "start": {
-      "line": 72,
+      "line": 75,
       "column": 113,
-      "index": 3872
+      "index": 4018
     },
     "end": {
-      "line": 72,
+      "line": 75,
       "column": 189,
-      "index": 3948
+      "index": 4094
     }
   }
 ]

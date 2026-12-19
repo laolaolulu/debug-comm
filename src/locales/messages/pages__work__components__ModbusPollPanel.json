@@ -1,0 +1,77 @@
+[
+  {
+    "id": "step.modbus.mode.master_tcp",
+    "defaultMessage": "主站 TCP/IP",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
+    "start": {
+      "line": 52,
+      "column": 12,
+      "index": 2177
+    },
+    "end": {
+      "line": 52,
+      "column": 92,
+      "index": 2257
+    }
+  },
+  {
+    "id": "step.modbus.mode.master_rtu",
+    "defaultMessage": "主站 RTU",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
+    "start": {
+      "line": 53,
+      "column": 12,
+      "index": 2270
+    },
+    "end": {
+      "line": 53,
+      "column": 89,
+      "index": 2347
+    }
+  },
+  {
+    "id": "step.modbus.target",
+    "defaultMessage": "目标站号",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
+    "start": {
+      "line": 54,
+      "column": 13,
+      "index": 2368
+    },
+    "end": {
+      "line": 54,
+      "column": 79,
+      "index": 2434
+    }
+  },
+  {
+    "id": "work.modbus.interval",
+    "defaultMessage": "扫描周期 {ms} ms",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
+    "start": {
+      "line": 55,
+      "column": 13,
+      "index": 2483
+    },
+    "end": {
+      "line": 56,
+      "column": 64,
+      "index": 2621
+    }
+  },
+  {
+    "id": "work.modbus.hint",
+    "defaultMessage": "切换开关直接下发，点击数值修改并确认。02、04 只读。",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusPollPanel.tsx",
+    "start": {
+      "line": 59,
+      "column": 8,
+      "index": 2697
+    },
+    "end": {
+      "line": 59,
+      "column": 96,
+      "index": 2785
+    }
+  }
+]

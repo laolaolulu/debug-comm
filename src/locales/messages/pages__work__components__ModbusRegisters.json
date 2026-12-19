@@ -1,0 +1,107 @@
+[
+  {
+    "id": "step.modbus.name",
+    "defaultMessage": "名称",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 59,
+      "column": 18,
+      "index": 1945
+    },
+    "end": {
+      "line": 59,
+      "column": 80,
+      "index": 2007
+    }
+  },
+  {
+    "id": "step.modbus.address",
+    "defaultMessage": "地址",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 60,
+      "column": 18,
+      "index": 2031
+    },
+    "end": {
+      "line": 60,
+      "column": 83,
+      "index": 2096
+    }
+  },
+  {
+    "id": "work.modbus.code",
+    "defaultMessage": "功能码",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 61,
+      "column": 18,
+      "index": 2120
+    },
+    "end": {
+      "line": 61,
+      "column": 81,
+      "index": 2183
+    }
+  },
+  {
+    "id": "step.modbus.data_type",
+    "defaultMessage": "类型",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 62,
+      "column": 18,
+      "index": 2207
+    },
+    "end": {
+      "line": 62,
+      "column": 85,
+      "index": 2274
+    }
+  },
+  {
+    "id": "step.modbus.default_value",
+    "defaultMessage": "值",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 63,
+      "column": 18,
+      "index": 2298
+    },
+    "end": {
+      "line": 63,
+      "column": 88,
+      "index": 2368
+    }
+  },
+  {
+    "id": "work.modbus.confirm",
+    "defaultMessage": "确认",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 106,
+      "column": 30,
+      "index": 4999
+    },
+    "end": {
+      "line": 106,
+      "column": 95,
+      "index": 5064
+    }
+  },
+  {
+    "id": "work.modbus.stopped",
+    "defaultMessage": "启动工作流后可修改寄存器值",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusRegisters.tsx",
+    "start": {
+      "line": 122,
+      "column": 30,
+      "index": 5560
+    },
+    "end": {
+      "line": 122,
+      "column": 106,
+      "index": 5636
+    }
+  }
+]

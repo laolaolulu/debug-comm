@@ -96,6 +96,12 @@ pub trait StepRuntime: std::any::Any + Send + Sync {
 
     /// 下级消息上行到当前步骤时触发。
     fn read_down(&self, _step_msg: &StepMsg<Value>) {}
+
+    /// 多客户端通信口按连接保留半帧，应答只返回当前连接。
+    fn read_connection(&self, msg: &StepMsg<Value>, _buffer: &mut Vec<u8>) -> Vec<Vec<u8>> {
+        self.read_down(msg);
+        Vec::new()
+    }
 }
 
 /// 步骤元数据提供者。

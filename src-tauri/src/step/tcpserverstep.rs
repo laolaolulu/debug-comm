@@ -30,22 +30,44 @@ pub struct TcpServerStep {
 }
 
 impl TcpServerStep {
+    /// 在同步启动阶段绑定端口，让占用等错误直接返回工作台。
+    fn bind_listener(address: &str) -> Result<TcpListener, String> {
+        let std_listener = StdTcpListener::bind(address)
+            .map_err(|err| format!("bind {address} failed: {err}"))?;
+        std_listener
+            .set_nonblocking(true)
+            .map_err(|err| format!("set {address} nonblocking failed: {err}"))?;
+        // Tauri 同步命令不保证处于 Tokio 上下文，注册套接字时进入应用运行时。
+        let runtime = async_runtime::handle();
+        let _guard = runtime.inner().enter();
+        TcpListener::from_std(std_listener)
+            .map_err(|err| format!("create tokio listener {address} failed: {err}"))
+    }
+
     fn publish_received(
         base: &BaseStep,
+        buffers: &mut HashMap<String, Vec<u8>>,
+        reply: &mpsc::UnboundedSender<Arc<Vec<u8>>>,
         packet_buffer: &mut Vec<u8>,
         end_flag: Option<&[u8]>,
         received: &[u8],
     ) -> Result<(), String> {
+        let mut publish = |bytes: &[u8]| -> Result<(), String> {
+            for frame in base.workflow.receive_client(&base.node.id, bytes, buffers)? {
+                reply.send(Arc::new(frame)).map_err(|err| err.to_string())?;
+            }
+            Ok(())
+        };
         if let Some(flag) = end_flag {
             packet_buffer.extend_from_slice(received);
             while let Some(index) = find_bytes(packet_buffer, flag) {
                 let packet_end = index + flag.len();
                 let payload = packet_buffer[..packet_end].to_vec();
                 packet_buffer.drain(..packet_end);
-                base.write_up(payload)?;
+                publish(&payload)?;
             }
         } else {
-            base.write_up(received.to_vec())?;
+            publish(received)?;
         }
         Ok(())
     }
@@ -83,13 +105,7 @@ impl StepRuntime for TcpServerStep {
         }
 
         let address = format!("{}:{}", self.bind_addr, self.port);
-        let std_listener = StdTcpListener::bind(&address)
-            .map_err(|err| format!("bind {address} failed: {err}"))?;
-        std_listener
-            .set_nonblocking(true)
-            .map_err(|err| format!("set {address} nonblocking failed: {err}"))?;
-        let listener = TcpListener::from_std(std_listener)
-            .map_err(|err| format!("create tokio listener {address} failed: {err}"))?;
+        let listener = Self::bind_listener(&address)?;
 
         self.running.store(true, Ordering::Relaxed);
         let client_tasks = Arc::clone(&self.client_tasks);
@@ -111,7 +127,7 @@ impl StepRuntime for TcpServerStep {
                 let (mut reader, mut writer) = stream.into_split();
                 let (client_tx, mut client_rx) = mpsc::unbounded_channel::<Arc<Vec<u8>>>();
                 if let Ok(mut clients) = clients_for_accept.lock() {
-                    clients.insert(client_id, client_tx);
+                    clients.insert(client_id, client_tx.clone());
                 }
 
                 let clients_for_reader = Arc::clone(&clients_for_accept);
@@ -121,6 +137,7 @@ impl StepRuntime for TcpServerStep {
                 let reader_task = async_runtime::spawn(async move {
                     let mut read_buffer = vec![0_u8; READ_BUFFER_SIZE];
                     let mut packet_buffer = Vec::<u8>::new();
+                    let mut buffers = HashMap::new();
 
                     loop {
                         match reader.read(&mut read_buffer).await {
@@ -128,6 +145,8 @@ impl StepRuntime for TcpServerStep {
                             Ok(size) => {
                                 if Self::publish_received(
                                     &base_for_reader,
+                                    &mut buffers,
+                                    &client_tx,
                                     &mut packet_buffer,
                                     end_flag_for_reader.as_deref(),
                                     &read_buffer[..size],
@@ -205,6 +224,20 @@ impl StepRuntime for TcpServerStep {
                 let _ = client_tx.send(Arc::clone(&payload));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sync_start_binds_and_reports_occupied_port() {
+        let listener = TcpServerStep::bind_listener("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        assert!(TcpServerStep::bind_listener(&address).is_err());
+        drop(listener);
+        TcpServerStep::bind_listener(&address).unwrap();
     }
 }
 

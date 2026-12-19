@@ -1,0 +1,62 @@
+[
+  {
+    "id": "step.modbus.mode.slave_tcp",
+    "defaultMessage": "从站 TCP/IP",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusSlavePanel.tsx",
+    "start": {
+      "line": 53,
+      "column": 12,
+      "index": 2254
+    },
+    "end": {
+      "line": 53,
+      "column": 91,
+      "index": 2333
+    }
+  },
+  {
+    "id": "step.modbus.mode.slave_rtu",
+    "defaultMessage": "从站 RTU",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusSlavePanel.tsx",
+    "start": {
+      "line": 54,
+      "column": 12,
+      "index": 2346
+    },
+    "end": {
+      "line": 54,
+      "column": 88,
+      "index": 2422
+    }
+  },
+  {
+    "id": "step.modbus.local",
+    "defaultMessage": "本站站号",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusSlavePanel.tsx",
+    "start": {
+      "line": 55,
+      "column": 13,
+      "index": 2443
+    },
+    "end": {
+      "line": 55,
+      "column": 78,
+      "index": 2508
+    }
+  },
+  {
+    "id": "work.modbus.slave",
+    "defaultMessage": "修改从站当前值，主站下次读取时生效。",
+    "file": "D:\\project\\debug-comm\\src\\pages\\work\\components\\ModbusSlavePanel.tsx",
+    "start": {
+      "line": 57,
+      "column": 14,
+      "index": 2569
+    },
+    "end": {
+      "line": 57,
+      "column": 93,
+      "index": 2648
+    }
+  }
+]

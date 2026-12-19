@@ -1,4 +1,4 @@
-import './ModbusStep.css';
+import './ModbusForm.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
@@ -54,7 +54,7 @@ function SortableRegister({ field, fields, index, setKeys, label, children }) {
 }
 
 // 节点业务字段与公共名称、描述共用同一个表单。
-export default function ModbusStepForm({ children, ...props }) {
+export default function ModbusForm({ children, scanInterval, ...props }) {
   const intl = useIntl();
   const registers = useRef(null);
   const [keys, setKeys] = useState([]);
@@ -108,44 +108,21 @@ export default function ModbusStepForm({ children, ...props }) {
           }}
           name='mode'
           label={
-            <FormattedMessage id='step.ModbusStep.mode' defaultMessage='模式' />
+            <FormattedMessage id='step.modbus.mode' defaultMessage='模式' />
           }
-          initialValue={'master_rtu'}
+          initialValue='rtu'
           allowClear={false}
-          valueEnum={{
-            master_tcp: intl.formatMessage({
-              id: 'step.ModbusStep.mode.master_tcp',
-              defaultMessage: '主站 TCP/IP',
-            }),
-            slave_tcp: intl.formatMessage({
-              id: 'step.ModbusStep.mode.slave_tcp',
-              defaultMessage: '从站 TCP/IP',
-            }),
-            master_rtu: intl.formatMessage({
-              id: 'step.ModbusStep.mode.master_rtu',
-              defaultMessage: '主站 RTU',
-            }),
-            slave_rtu: intl.formatMessage({
-              id: 'step.ModbusStep.mode.slave_rtu',
-              defaultMessage: '从站 RTU',
-            }),
-          }}
+          valueEnum={{ tcp: 'TCP/IP', rtu: 'RTU' }}
         />
-        <div className="modbus-timing">
-          <ProFormDigit
-            name="scan_interval_ms"
-            label={<FormattedMessage id="step.ModbusStep.scan_interval_ms" defaultMessage="扫描周期(ms)" />}
-            min={1}
-            fieldProps={{ precision: 0, controls: false }}
-            initialValue={1000}
-          />
+        <div className={scanInterval ? 'modbus-timing' : undefined}>
+          {scanInterval}
           <ProFormDependency name={['mode']}>
             {({ mode }) => (
               <ProFormDigit
                 name="slave_id"
-                label={<FormattedMessage id="step.ModbusStep.slave_id" defaultMessage="站号" />}
+                label={<FormattedMessage id="step.modbus.slave_id" defaultMessage="站号" />}
                 min={1}
-                max={mode?.endsWith('_rtu') ? 247 : 255}
+                max={mode === 'rtu' ? 247 : 255}
                 fieldProps={{ precision: 0, controls: false }}
                 initialValue={1}
               />
@@ -168,18 +145,18 @@ export default function ModbusStepForm({ children, ...props }) {
           name='endian'
           label={
             <FormattedMessage
-              id='step.ModbusStep.endian'
+              id='step.modbus.endian'
               defaultMessage='字节序'
             />
           }
           initialValue={'BigEndian'}
           valueEnum={{
             BigEndian: intl.formatMessage({
-              id: 'step.ModbusStep.endian.BigEndian',
+              id: 'step.modbus.endian.BigEndian',
               defaultMessage: '大端',
             }),
             LittleEndian: intl.formatMessage({
-              id: 'step.ModbusStep.endian.LittleEndian',
+              id: 'step.modbus.endian.LittleEndian',
               defaultMessage: '小端',
             }),
           }}
@@ -192,18 +169,18 @@ export default function ModbusStepForm({ children, ...props }) {
           name='word_order'
           label={
             <FormattedMessage
-              id='step.ModbusStep.word_order'
+              id='step.modbus.word_order'
               defaultMessage='字序'
             />
           }
           initialValue={'Normal'}
           valueEnum={{
             Normal: intl.formatMessage({
-              id: 'step.ModbusStep.word_order.Normal',
+              id: 'step.modbus.word_order.Normal',
               defaultMessage: '正常',
             }),
             Swapped: intl.formatMessage({
-              id: 'step.ModbusStep.word_order.Swapped',
+              id: 'step.modbus.word_order.Swapped',
               defaultMessage: '交换',
             }),
           }}
@@ -211,7 +188,7 @@ export default function ModbusStepForm({ children, ...props }) {
       </div>
       <Flex align='center' justify='space-between' style={{ marginBottom: 8 }}>
         <FormattedMessage
-          id='step.ModbusStep.registers'
+          id='step.modbus.registers'
           defaultMessage='寄存器地址列表'
         />
         <Button
@@ -266,7 +243,7 @@ export default function ModbusStepForm({ children, ...props }) {
                     index={index}
                     setKeys={setKeys}
                     label={intl.formatMessage({
-                      id: 'step.ModbusStep.reorder',
+                      id: 'step.modbus.reorder',
                       defaultMessage: '拖拽排序，或按空格键后用上下方向键移动',
                     })}
                   >
@@ -285,7 +262,7 @@ export default function ModbusStepForm({ children, ...props }) {
                 <ProFormText
                   name='name'
                   placeholder={intl.formatMessage({
-                    id: 'step.ModbusStep.name',
+                    id: 'step.modbus.name',
                     defaultMessage: '名称',
                   })}
                   allowClear={false}
@@ -295,7 +272,7 @@ export default function ModbusStepForm({ children, ...props }) {
                 <ProFormDigit
                   name='address'
                   placeholder={intl.formatMessage({
-                    id: 'step.ModbusStep.address',
+                    id: 'step.modbus.address',
                     defaultMessage: '地址',
                   })}
                   fieldProps={numeric}
@@ -317,7 +294,7 @@ export default function ModbusStepForm({ children, ...props }) {
                     <ProFormSelect
                       name='data_type'
                       placeholder={intl.formatMessage({
-                        id: 'step.ModbusStep.data_type',
+                        id: 'step.modbus.data_type',
                         defaultMessage: '类型',
                       })}
                       allowClear={false}
@@ -330,7 +307,7 @@ export default function ModbusStepForm({ children, ...props }) {
                 <ProFormDigit
                   name='default_value'
                   placeholder={intl.formatMessage({
-                    id: 'step.ModbusStep.default_value',
+                    id: 'step.modbus.default_value',
                     defaultMessage: '值',
                   })}
                   fieldProps={{
