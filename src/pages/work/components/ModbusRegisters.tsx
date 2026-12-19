@@ -38,15 +38,18 @@ export default function ModbusRegisters({ node, running, values, tags, canEdit, 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    // Measure the scroll viewport offset so wrapped or hidden headers are accounted for.
     const update = () => {
-      const height = el.clientHeight;
-      if (!height) return; // 容器尚未布局完成时保留当前值
-      const head = el.querySelector(".ant-table-thead");
-      setScrollY(Math.max(1, height - (head?.clientHeight ?? 0)));
+      const body = el.querySelector(".ant-table-body");
+      if (!body) return;
+      const available = el.getBoundingClientRect().bottom - body.getBoundingClientRect().top;
+      setScrollY(Math.max(1, Math.floor(available)));
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    const header = el.querySelector(".ant-table-header");
+    if (header) observer.observe(header);
     return () => observer.disconnect();
   }, []);
 
@@ -159,7 +162,7 @@ export default function ModbusRegisters({ node, running, values, tags, canEdit, 
   return (
     <section className="modbus-panel">
       <Flex align="center" gap={8} wrap>
-        <Typography.Text ellipsis style={{ color: "#1677ff", fontSize: 13, flex: 1 }}>
+        <Typography.Text ellipsis style={{ color: "var(--ant-color-primary)", fontSize: 13, flex: 1 }}>
           {node.data.name}
         </Typography.Text>
         <Flex align="center" gap={8} wrap style={{ marginLeft: "auto" }}>

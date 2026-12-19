@@ -1,3 +1,4 @@
+import { useThemeStore } from "../../../models/theme";
 import {
   Background,
   Connection,
@@ -30,7 +31,7 @@ const StepNode = ({ type, data }: NodeProps<WorkflowNode>) => {
   return (
     <div>
       <Handle type="target" position={Position.Top} />
-      <div style={{ color: "#8c8c8c", fontSize: 12, textAlign: "left" }}>
+      <div style={{ color: "var(--ant-color-text-secondary)", fontSize: 12, textAlign: "left" }}>
         {intl.formatMessage(nodeType[type as keyof typeof nodeType])}
       </div>
       <div style={{ fontSize: 14, fontWeight: 500 }}>{data.name}</div>
@@ -43,6 +44,7 @@ const StepNode = ({ type, data }: NodeProps<WorkflowNode>) => {
 
 export default () => {
   const { select, setSelect } = useWorkflowStore();
+  const mode = useThemeStore(state => state.mode);
   const { fitView } = useReactFlow();
   const width = useStore(state => state.width);
   const height = useStore(state => state.height);
@@ -115,7 +117,7 @@ export default () => {
       deleteKeyCode={["Backspace", "Delete"]}
       fitView
       minZoom={0.05}
-      colorMode="light"
+      colorMode={mode}
       defaultEdgeOptions={{
         markerEnd: {
           type: MarkerType.ArrowClosed,

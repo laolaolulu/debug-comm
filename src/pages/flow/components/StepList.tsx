@@ -44,7 +44,7 @@ const DraggableNode = ({ step, onDrop }: DraggableNodeProps) => {
       <span className='listnode-title'>
         <span>{intl.formatMessage(nodeType[step.type as keyof typeof nodeType])}</span>
       </span>
-      <HolderOutlined style={{ color: '#666' }} />
+      <HolderOutlined style={{ color: 'var(--ant-color-text-secondary)' }} />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { useThemeStore } from "./models/theme";
 import "./App.css";
 import {
   ClusterOutlined,
@@ -6,6 +7,7 @@ import {
 import {
   App,
   ConfigProvider,
+  theme,
   Layout,
   Menu,
 } from "antd";
@@ -16,7 +18,9 @@ import { useLocaleStore } from "./models/locale";
 import { useWorkflowIsChange } from "./models/workflow";
 import { FormattedMessage, IntlProvider } from "react-intl";
 import RightContent from "./pages/RightContent";
-import { JSX } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { JSX, useEffect } from "react";
 import { langConfigMap } from "./constants";
 const { Header, Content } = Layout;
 
@@ -49,9 +53,8 @@ function AppContent() {
 
   return (
     <Layout>
-      <Header style={{ display: "flex", alignItems: "center", boxShadow: "inset 0 -1px #f0f0f0" }}>
+      <Header style={{ background: "var(--ant-color-bg-container)", display: "flex", alignItems: "center", boxShadow: "inset 0 -1px var(--ant-color-border-secondary)" }}>
         <Menu
-          theme="light"
           mode="horizontal"
           selectedKeys={[activeTab]}
           onClick={({ key }) => {
@@ -87,6 +90,15 @@ function AppContent() {
 }
 
 export default () => {
+  const mode = useThemeStore(state => state.mode);
+  useEffect(() => {
+    if (isTauri()) {
+      void getCurrentWindow().setTheme(mode).catch(error => {
+        console.error("Failed to apply window theme", error);
+      });
+    }
+  }, [mode]);
+
   const locale = useLocaleStore((state) => state.locale);
   return (
     <IntlProvider
@@ -96,16 +108,16 @@ export default () => {
       <ConfigProvider
         locale={langConfigMap[locale].antd}
         theme={{
+          algorithm: mode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
           components: {
             Layout: {
               headerPadding: 10,
-              headerBg: "#fff",
               headerHeight: 45,
             },
           },
         }}
       >
-        <App>
+        <App style={{ colorScheme: mode }}>
           <AppContent />
         </App>
       </ConfigProvider>

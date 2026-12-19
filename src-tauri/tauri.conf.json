@@ -13,6 +13,7 @@
     "windows": [
       {
         "title": "debug-comm",
+        "theme": "Dark",
         "width": 900,
         "height": 600
       }

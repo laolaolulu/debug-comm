@@ -1,4 +1,6 @@
 {
+  "theme.dark": "Switch to dark theme",
+  "theme.light": "Switch to light theme",
   "flow.header.importSuccess": "File [{name}] imported successfully",
   "flow.header.invalidJsonFile": "File [{name}] is not JSON and was ignored",
   "flow.header.parseError": "Failed to parse file",

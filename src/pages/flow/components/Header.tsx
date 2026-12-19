@@ -224,7 +224,7 @@ export default () => {
   return (
     <Flex
       justify="space-between"
-      style={{ padding: 10, background: "#fff", boxShadow: "inset 0 -1px #d9d9d9" }}
+      style={{ padding: 10, background: "var(--ant-color-bg-container)", boxShadow: "inset 0 -1px var(--ant-color-border)" }}
     >
       <Space>
         <SelectWork />

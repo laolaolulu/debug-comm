@@ -24,7 +24,7 @@ const renderStartErrors = (errors: WorkflowStartError[]) => (
       {errors.map((error) => (
         <li key={error.stepId} style={{ marginBottom: 8 }}>
           <strong>{error.stepName || error.stepId}</strong>
-          <div style={{ color: '#cf1322', wordBreak: 'break-word' }}>
+          <div style={{ color: 'var(--ant-color-error-text)', wordBreak: 'break-word' }}>
             {error.message}
           </div>
         </li>
@@ -45,7 +45,7 @@ export default () => {
   return (
     <Flex
       justify='space-between'
-      style={{ padding: 10, background: '#fff', boxShadow: 'inset 0 -1px #d9d9d9' }}
+      style={{ padding: 10, background: 'var(--ant-color-bg-container)', boxShadow: 'inset 0 -1px var(--ant-color-border)' }}
     >
       <SelectWork />
       <Space>

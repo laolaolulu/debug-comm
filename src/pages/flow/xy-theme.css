@@ -1,15 +1,15 @@
 /* xyflow theme files. Delete these to start from our base */
 
 .react-flow {
-  --xy-background-color: #f7f9fb;
+  --xy-background-color: var(--ant-color-bg-layout);
   /* Custom Variables */
   --xy-theme-selected: #f57dbd;
-  --xy-theme-hover: #c5c5c5;
-  --xy-theme-edge-hover: black;
-  --xy-theme-color-focus: #e8e8e8;
+  --xy-theme-hover: var(--ant-color-text-secondary);
+  --xy-theme-edge-hover: var(--ant-color-text);
+  --xy-theme-color-focus: var(--ant-color-border-secondary);
 
   /* Built-in Variables see https://reactflow.dev/learn/customization/theming */
-  --xy-node-border-default: 1px solid #ededed;
+  --xy-node-border-default: 1px solid var(--ant-color-border);
 
   --xy-node-boxshadow-default:
     0px 3.54px 4.55px 0px #00000005, 0px 3.54px 4.55px 0px #0000000d,
@@ -17,18 +17,17 @@
 
   --xy-node-border-radius-default: 8px;
 
-  --xy-handle-background-color-default: #ffffff;
-  --xy-handle-border-color-default: #aaaaaa;
+  --xy-handle-background-color-default: var(--ant-color-bg-container);
+  --xy-handle-border-color-default: var(--ant-color-text-tertiary);
 
-  --xy-edge-label-color-default: #505050;
+  --xy-edge-label-color-default: var(--ant-color-text);
 }
 
 .react-flow.dark {
-  --xy-node-boxshadow-default:
-    0px 3.54px 4.55px 0px rgba(255, 255, 255, 0.05),
-    /* light shadow */ 0px 3.54px 4.55px 0px rgba(255, 255, 255, 0.13),
-    /* medium shadow */ 0px 0.51px 1.01px 0px rgba(255, 255, 255, 0.2); /* smallest shadow */
-  --xy-theme-color-focus: #535353;
+  --xy-node-boxshadow-default: var(--ant-box-shadow-secondary);
+  --xy-theme-color-focus: var(--ant-color-primary-border);
+  --xy-node-background-color-default: var(--ant-color-bg-container);
+  --xy-node-color: var(--ant-color-text);
 }
 
 /* Customizing Default Theming */
@@ -50,7 +49,7 @@
 
 .react-flow__node.selectable:focus {
   box-shadow: 0px 0px 0px 4px var(--xy-theme-color-focus);
-  border-color: #d9d9d9;
+  border-color: var(--ant-color-border);
 }
 
 .react-flow__node.selectable:focus:active {
@@ -99,7 +98,7 @@
 }
 
 .react-flow__resize-control.handle {
-  background-color: #ffffff;
+  background-color: var(--ant-color-bg-container);
   border-color: #9e86ed;
   border-radius: 0;
   width: 5px;
@@ -122,8 +121,8 @@
 
 :root {
   --color-primary: #ff0073;
-  --color-background: #fefefe;
-  --color-hover-bg: #f6f6f6;
+  --color-background: var(--ant-color-bg-container);
+  --color-hover-bg: var(--ant-color-fill-tertiary);
   --color-disabled: #76797e;
 }
 

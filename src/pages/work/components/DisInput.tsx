@@ -112,8 +112,8 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
         flexDirection: 'column',
         margin: 10,
         padding: '10px 12px',
-        background: '#fff',
-        border: '1px solid #d9d9d9',
+        background: 'var(--ant-color-bg-container)',
+        border: '1px solid var(--ant-color-border)',
         borderRadius: 8,
         boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)',
       }}
@@ -142,7 +142,7 @@ const InputPanel = ({ node }: { node: WorkflowNode }) => {
       <Flex justify='space-between' align='flex-end'>
         <Typography.Text
           ellipsis
-          style={{ color: '#fa541c', fontSize: 13, maxWidth: 160 }}
+          style={{ color: 'var(--ant-color-warning-text)', fontSize: 13, maxWidth: 160 }}
         >
           {node.data.name}
         </Typography.Text>

@@ -1,7 +1,10 @@
+import { useThemeStore } from "../models/theme";
 import {
   CheckOutlined,
   CloudDownloadOutlined,
   GlobalOutlined,
+  MoonOutlined,
+  SunOutlined,
 } from "@ant-design/icons";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { invoke } from "@tauri-apps/api/core";
@@ -12,11 +15,17 @@ import { useLocaleStore } from "../models/locale";
 import { langConfigMap } from "../constants";
 import { useIntl } from "react-intl";
 
+const actionStyle = { height: 45, border: 0, borderRadius: 0, paddingInline: 14 };
+
 const isTauriRuntime = () => "__TAURI_INTERNALS__" in window;
 
 export default () => {
   const { locale, ready, setLocale } = useLocaleStore();
   const intl = useIntl();
+  const { mode, toggle } = useThemeStore();
+  const themeLabel = mode === "dark"
+    ? intl.formatMessage({ id: "theme.light", defaultMessage: "切换到浅色主题" })
+    : intl.formatMessage({ id: "theme.dark", defaultMessage: "切换到深色主题" });
   const { message, modal } = App.useApp();
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const startupCheckedRef = useRef(false);
@@ -180,12 +189,15 @@ export default () => {
         loading={checkingUpdate}
         title={intl.formatMessage({ id: "update.check", defaultMessage: "检查更新" })}
         onClick={() => void checkForUpdates(true)}
-        style={{
-          height: 45,
-          border: 0,
-          borderRadius: 0,
-          paddingInline: 14,
-        }}
+        style={actionStyle}
+      />
+      <Button
+        type="text"
+        icon={mode === "dark" ? <SunOutlined /> : <MoonOutlined />}
+        title={themeLabel}
+        aria-label={themeLabel}
+        style={actionStyle}
+        onClick={toggle}
       />
       <Dropdown
         menu={{
@@ -197,12 +209,7 @@ export default () => {
         <Button
           type="text"
           icon={<GlobalOutlined />}
-          style={{
-            height: 45,
-            border: 0,
-            borderRadius: 0,
-            paddingInline: 14,
-          }}
+          style={actionStyle}
           //  title={langConfigMap[locale].title}
         >
           {langConfigMap[locale].title}

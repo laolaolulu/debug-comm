@@ -1,4 +1,6 @@
 {
+  "theme.dark": "切换到深色主题",
+  "theme.light": "切换到浅色主题",
   "flow.header.importSuccess": "文件【{name}】导入成功",
   "flow.header.invalidJsonFile": "文件【{name}】非json格式,已忽略",
   "flow.header.parseError": "文件解析失败",

@@ -63,7 +63,7 @@ const LogRow = memo(function LogRow({ item, mode, isSend, name }: {
   return (
     <div
       style={{
-        borderBottom: "1px solid #f0f0f0",
+        borderBottom: "1px solid var(--ant-color-border-secondary)",
         padding: "7px 0",
         whiteSpace: "pre-wrap",
         wordBreak: "break-word",
@@ -75,9 +75,9 @@ const LogRow = memo(function LogRow({ item, mode, isSend, name }: {
         style={{
           maxWidth: "78%",
           padding: "6px 8px",
-          border: `1px solid ${isSend ? "#ffd8bf" : "#d6e4ff"}`,
+          border: `1px solid ${isSend ? "var(--ant-color-warning-border)" : "var(--ant-color-info-border)"}`,
           borderRadius: 6,
-          background: isSend ? "#fff7e6" : "#f0f5ff",
+          background: isSend ? "var(--ant-color-warning-bg)" : "var(--ant-color-info-bg)",
         }}
       >
         <Flex justify="space-between" gap={8} wrap="wrap">
@@ -151,8 +151,8 @@ const OutputPanel = ({
         flexDirection: "column",
         margin: 10,
         padding: "10px 12px",
-        background: "#fff",
-        border: "1px solid #d9d9d9",
+        background: "var(--ant-color-bg-container)",
+        border: "1px solid var(--ant-color-border)",
         borderRadius: 8,
         boxShadow: "0 1px 4px rgba(15, 23, 42, 0.04)",
         minHeight: 0,
@@ -161,7 +161,7 @@ const OutputPanel = ({
       <Flex justify="space-between" align="center" gap={8}>
         <Typography.Text
           ellipsis
-          style={{ color: "#1677ff", fontSize: 13, maxWidth: 180 }}
+          style={{ color: "var(--ant-color-primary)", fontSize: 13, maxWidth: 180 }}
         >
           {node.data.name}
         </Typography.Text>
