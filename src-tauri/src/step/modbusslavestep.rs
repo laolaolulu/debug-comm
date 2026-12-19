@@ -10,6 +10,7 @@ pub struct ModbusSlaveStep {
     pub base: BaseStep,
     config: ModbusConfig,
     slave: slave::Slave,
+    changes: std::sync::Mutex<super::modbus::Changes>,
 }
 
 impl StepRuntime for ModbusSlaveStep {
@@ -21,7 +22,24 @@ impl StepRuntime for ModbusSlaveStep {
             base,
             config,
             slave,
+            changes: Default::default(),
         })
+    }
+
+    /// 上级挂载后再首次发布本站的完整快照。
+    fn ready(&self) {
+        let _ = self.report();
+    }
+
+    /// 上级可模拟修改四个区，整批更新后只发布一次变化。
+    fn read_up(&self, msg: &StepMsg<Value>) {
+        let Ok(bytes) = value_to_bytes(&msg.msg) else {
+            return;
+        };
+        let writes = self.config.writes(&bytes);
+        if !writes.is_empty() && self.slave.apply(writes).is_ok() {
+            let _ = self.report();
+        }
     }
 
     /// TCP 服务端为每条连接提供独立缓冲区，响应走原连接。
@@ -59,21 +77,38 @@ impl StepRuntime for ModbusSlaveStep {
 }
 
 impl ModbusSlaveStep {
-    /// 一次收包最多通知一次工作台，包含多字及重叠地址的最新值。
+    /// 快照与上次通知比较后释放锁，再向工作流发布，允许脚本回写。
+    fn report(&self) -> Result<std::collections::HashMap<usize, String>, String> {
+        let (values, bytes) = {
+            let mut changes = self.changes.lock().map_err(|_| "从站上报锁异常")?;
+            let values = self.slave.snapshot(&self.config)?;
+            let items = changes.collect(
+                &self.config,
+                (0..self.config.registers.len())
+                    .filter_map(|i| values.get(&i).map(|v| (i, v.as_str()))),
+            );
+            (values, super::modbus::encode_changes(&items))
+        };
+        if !bytes.is_empty() {
+            if let Some(app) = &self.base.workflow.app {
+                let _ = app.emit(
+                    "modbus-slave-values",
+                    serde_json::json!({
+                        "workflowId": self.base.workflow.definition.id,
+                        "stepId": self.base.node.id,
+                        "values": values,
+                    }),
+                );
+            }
+            self.base.write_up(bytes)?;
+        }
+        Ok(values)
+    }
+
+    /// 外部设备写入后同步上级节点及工作台。
     fn finish_slave_request(&self, (frames, changed): (Vec<Vec<u8>>, bool)) -> Vec<Vec<u8>> {
         if changed {
-            if let Some(app) = &self.base.workflow.app {
-                if let Ok(values) = self.slave_values(None) {
-                    let _ = app.emit(
-                        "modbus-slave-values",
-                        serde_json::json!({
-                            "workflowId": self.base.workflow.definition.id,
-                            "stepId": self.base.node.id,
-                            "values": values,
-                        }),
-                    );
-                }
-            }
+            let _ = self.report();
         }
         frames
     }
@@ -87,6 +122,7 @@ impl ModbusSlaveStep {
         if let Some((index, text)) = edit {
             let row = self.config.registers.get(index).ok_or("寄存器不存在")?;
             slave.update(&self.config, row, text.trim())?;
+            return self.report();
         }
         slave.snapshot(&self.config)
     }
@@ -176,7 +212,18 @@ pub(super) mod slave {
             Ok(())
         }
 
-        /// 按表单行号还原实时值，重叠地址也从同一份数据读取。
+        /// 已校验的下行修改共用一次写锁。
+        pub(super) fn apply(&self, writes: crate::step::modbus::Writes) -> Result<(), String> {
+            let mut values = self.values.write().map_err(|_| "从站数据锁异常")?;
+            for ((code, start), words) in writes {
+                for (offset, word) in words.into_iter().enumerate() {
+                    values.insert((code, start + offset as u16), word);
+                }
+            }
+            Ok(())
+        }
+
+        /// 按表单行号还原实时值。
         pub(in crate::step) fn snapshot(
             &self,
             config: &ModbusConfig,

@@ -91,6 +91,9 @@ pub trait StepRuntime: std::any::Any + Send + Sync {
     /// 关闭当前步骤持有的外部资源或后台任务。
     fn close(&self) {}
 
+    /// 工作流全部可用节点已挂载，可以向上级发布初始数据。
+    fn ready(&self) {}
+
     /// 上级消息下发到当前步骤时触发。
     fn read_up(&self, _step_msg: &StepMsg<Value>) {}
 

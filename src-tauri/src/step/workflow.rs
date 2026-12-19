@@ -131,6 +131,12 @@ impl Workflow {
         }
         if started {
             self.register_running();
+            // 发布期间需要再次查找相邻节点，先释放步骤表读锁。
+            let ready = self.steps.read().map_err(|_| "工作流节点锁异常")?
+                .values().cloned().collect::<Vec<_>>();
+            for step in ready {
+                step.ready();
+            }
         }
 
         Ok(WorkflowStartResult { started, errors })

@@ -44,6 +44,7 @@
   "step.list.count": "{count} 个类型",
   "step.list.title": "工作流节点",
   "step.modbus.address": "地址",
+  "step.modbus.conflict": "第 {first} 行与第 {second} 行冲突，均占用 {area} 区地址 {address}",
   "step.modbus.data_type": "类型",
   "step.modbus.default_value": "值",
   "step.modbus.endian": "字节序",

@@ -4,7 +4,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Button, Flex, Form, Space } from 'antd';
+import { Alert, Button, Flex, Form, Space } from 'antd';
 import { HolderOutlined, PlusOutlined } from '@ant-design/icons';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
@@ -18,6 +18,23 @@ import {
 
 const numericTypes = ['U16', 'I16', 'U32', 'I32', 'F32', 'U64', 'I64', 'F64'];
 const isBit = code => code === 1 || code === 2;
+
+// 与 Rust 一致，校验同一功能区内每个字段实际占用的地址。
+function registerConflict(rows) {
+  const used = new Map();
+  for (const [index, row] of (rows ?? []).entries()) {
+    if (row?.address == null || !row.function_code) continue;
+    const width = row.data_type?.endsWith('64') ? 4 : row.data_type?.endsWith('32') ? 2 : 1;
+    for (let offset = 0; offset < width; offset++) {
+      const address = Number(row.address) + offset;
+      const key = row.function_code + ':' + address;
+      if (used.has(key)) {
+        return { first: used.get(key), second: index + 1, area: String(row.function_code).padStart(2, '0'), address };
+      }
+      used.set(key, index + 1);
+    }
+  }
+}
 
 // 仅手柄触发排序，整条寄存器配置随指针移动。
 function SortableRegister({ field, fields, index, setKeys, label, children }) {
@@ -70,6 +87,7 @@ export default function ModbusForm({ children, scanInterval, ...props }) {
     if (from >= 0 && to >= 0) registers.current.move(from, to);
   };
   const [form] = Form.useForm();
+  const conflict = registerConflict(Form.useWatch('registers', form));
 
   // 切换功能码时同步当前行的类型和运行模板，保留兼容的数值类型。
   const handleChange = (changed, values) => {
@@ -206,6 +224,12 @@ export default function ModbusForm({ children, scanInterval, ...props }) {
           <FormattedMessage id='step.addRegister' defaultMessage='添加' />
         </Button>
       </Flex>
+      {conflict && (
+        <Alert type="error" showIcon style={{ marginBottom: 8 }}
+          title={<FormattedMessage id="step.modbus.conflict"
+            defaultMessage="第 {first} 行与第 {second} 行冲突，均占用 {area} 区地址 {address}"
+            values={conflict} />} />
+      )}
       <div style={{ overflowX: 'auto' }}>
         <div className='modbus-register-list' style={{ minWidth: 198 }}>
           <DndContext

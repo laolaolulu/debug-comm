@@ -1,6 +1,73 @@
 use super::basestep::BaseStep;
 use serde::Deserialize;
 use serde_json::Value;
+use std::collections::{BTreeMap, HashMap};
+
+/// 节点间传递 UTF-8 JSON 数组，设备侧仍由 modbus-core 编解码。
+#[derive(serde::Serialize, Deserialize)]
+pub(super) struct RegisterValue {
+    pub area: u8,
+    pub address: u16,
+    pub value: f64,
+}
+
+/// 整批序列化一次，空批次不触发上报。
+pub(super) fn encode_changes(items: &[RegisterValue]) -> Vec<u8> {
+    if items.is_empty() {
+        return Vec::new();
+    }
+    serde_json::to_vec(items).expect("finite register values serialize to JSON")
+}
+
+pub(super) type Writes = BTreeMap<(u8, u16), Vec<u16>>;
+
+/// 每个地址只比较真实读数，避免写入预期值提前改变上报基线。
+#[derive(Default)]
+pub(super) struct Changes(HashMap<usize, String>);
+
+impl Changes {
+    /// 提取实际变化项，保留功能区、起始地址和数值。
+    pub(super) fn collect<'a>(
+        &mut self,
+        config: &ModbusConfig,
+        rows: impl IntoIterator<Item = (usize, &'a str)>,
+    ) -> Vec<RegisterValue> {
+        let mut items = Vec::new();
+        for (index, text) in rows {
+            let row = &config.registers[index];
+            let Some(address) = row.address else { continue };
+            if self.0.get(&index).is_some_and(|old| old == text) {
+                continue;
+            }
+            let value = match text {
+                "true" => 1.0,
+                "false" => 0.0,
+                _ if row.data_type == RegisterDataType::F32 => {
+                    let Ok(number) = text.parse::<f32>() else {
+                        continue;
+                    };
+                    f64::from(number)
+                }
+                _ => {
+                    let Ok(number) = text.parse::<f64>() else {
+                        continue;
+                    };
+                    number
+                }
+            };
+            if !value.is_finite() {
+                continue;
+            }
+            self.0.insert(index, text.to_owned());
+            items.push(RegisterValue {
+                area: row.function_code,
+                address,
+                value,
+            });
+        }
+        items
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModbusMode {
@@ -63,6 +130,56 @@ impl RegisterDataType {
 }
 
 impl ModbusConfig {
+    /// 仅匹配配置的起始地址。重复项取最后一个有效值，单项字段错误不影响同批其他项。
+    pub(super) fn writes(&self, bytes: &[u8]) -> Writes {
+        let mut writes = Writes::new();
+        let Ok(items) = serde_json::from_slice::<Vec<Value>>(bytes) else {
+            return writes;
+        };
+        let types: HashMap<_, _> = self
+            .registers
+            .iter()
+            .filter_map(|r| Some(((r.function_code, r.address?), r.data_type)))
+            .collect();
+        for item in items {
+            if !item.is_object() {
+                continue;
+            }
+            let Ok(RegisterValue {
+                area,
+                address,
+                value,
+            }) = serde_json::from_value(item)
+            else {
+                continue;
+            };
+            let key = (area, address);
+            let Some(&kind) = types.get(&key) else {
+                continue;
+            };
+            if !value.is_finite() {
+                continue;
+            }
+            let words = match kind {
+                RegisterDataType::Coil => vec![u16::from(value != 0.0)],
+                _ => {
+                    let text = match kind {
+                        RegisterDataType::F32 | RegisterDataType::F64 => value.to_string(),
+                        _ if value.fract() != 0.0 => continue,
+                        _ if value == 0.0 => "0".into(),
+                        _ => format!("{value:.0}"),
+                    };
+                    let Ok(words) = self.words(kind, &text) else {
+                        continue;
+                    };
+                    words
+                }
+            };
+            writes.insert(key, words);
+        }
+        writes
+    }
+
     /// 按类型精确解析输入，字节序作用于每个 16 位字，字序作用于整个值。
     pub(super) fn words(&self, kind: RegisterDataType, text: &str) -> Result<Vec<u16>, String> {
         use RegisterDataType::*;
@@ -183,6 +300,22 @@ pub(super) fn parse_config(base: &BaseStep) -> Result<ModbusConfig, String> {
         });
     }
 
+    let mut occupied = HashMap::new();
+    for (index, row) in registers.iter().enumerate() {
+        let Some(start) = row.address else { continue };
+        for offset in 0..row.data_type.width() {
+            let address = start
+                .checked_add(offset)
+                .ok_or_else(|| format!("节点 {step_id} 第 {} 行地址越界", index + 1))?;
+            if let Some(previous) = occupied.insert((row.function_code, address), index + 1) {
+                return Err(format!(
+                    "节点 {step_id} 第 {previous} 行与第 {} 行地址冲突：{:02} 区地址 {address}",
+                    index + 1,
+                    row.function_code
+                ));
+            }
+        }
+    }
     Ok(ModbusConfig {
         mode,
         slave_id,

@@ -44,6 +44,7 @@
   "step.list.count": "{count} types",
   "step.list.title": "Workflow Nodes",
   "step.modbus.address": "Address",
+  "step.modbus.conflict": "Rows {first} and {second} overlap at address {address} in area {area}",
   "step.modbus.data_type": "Type",
   "step.modbus.default_value": "Value",
   "step.modbus.endian": "Byte order",

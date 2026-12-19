@@ -4,14 +4,14 @@
     "defaultMessage": "模式",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 111,
+      "line": 129,
       "column": 12,
-      "index": 3957
+      "index": 4696
     },
     "end": {
-      "line": 111,
+      "line": 129,
       "column": 74,
-      "index": 4019
+      "index": 4758
     }
   },
   {
@@ -19,14 +19,14 @@
     "defaultMessage": "站号",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 123,
+      "line": 141,
       "column": 23,
-      "index": 4405
+      "index": 5144
     },
     "end": {
-      "line": 123,
+      "line": 141,
       "column": 89,
-      "index": 4471
+      "index": 5210
     }
   },
   {
@@ -34,14 +34,14 @@
     "defaultMessage": "字节序",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 147,
+      "line": 165,
       "column": 12,
-      "index": 5092
+      "index": 5831
     },
     "end": {
-      "line": 150,
+      "line": 168,
       "column": 14,
-      "index": 5197
+      "index": 5936
     }
   },
   {
@@ -49,14 +49,14 @@
     "defaultMessage": "大端",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 154,
+      "line": 172,
       "column": 42,
-      "index": 5312
+      "index": 6051
     },
     "end": {
-      "line": 157,
+      "line": 175,
       "column": 13,
-      "index": 5413
+      "index": 6152
     }
   },
   {
@@ -64,14 +64,14 @@
     "defaultMessage": "小端",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 158,
+      "line": 176,
       "column": 45,
-      "index": 5461
+      "index": 6200
     },
     "end": {
-      "line": 161,
+      "line": 179,
       "column": 13,
-      "index": 5565
+      "index": 6304
     }
   },
   {
@@ -79,14 +79,14 @@
     "defaultMessage": "字序",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 171,
+      "line": 189,
       "column": 12,
-      "index": 5803
+      "index": 6542
     },
     "end": {
-      "line": 174,
+      "line": 192,
       "column": 14,
-      "index": 5911
+      "index": 6650
     }
   },
   {
@@ -94,14 +94,14 @@
     "defaultMessage": "正常",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 178,
+      "line": 196,
       "column": 39,
-      "index": 6020
+      "index": 6759
     },
     "end": {
-      "line": 181,
+      "line": 199,
       "column": 13,
-      "index": 6122
+      "index": 6861
     }
   },
   {
@@ -109,14 +109,14 @@
     "defaultMessage": "交换",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 182,
+      "line": 200,
       "column": 40,
-      "index": 6165
+      "index": 6904
     },
     "end": {
-      "line": 185,
+      "line": 203,
       "column": 13,
-      "index": 6268
+      "index": 7007
     }
   },
   {
@@ -124,14 +124,14 @@
     "defaultMessage": "寄存器地址列表",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 190,
+      "line": 208,
       "column": 8,
-      "index": 6396
+      "index": 7135
     },
     "end": {
-      "line": 193,
+      "line": 211,
       "column": 10,
-      "index": 6496
+      "index": 7235
     }
   },
   {
@@ -139,14 +139,29 @@
     "defaultMessage": "添加",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 206,
+      "line": 224,
       "column": 10,
-      "index": 6788
+      "index": 7527
     },
     "end": {
-      "line": 206,
+      "line": 224,
       "column": 72,
-      "index": 6850
+      "index": 7589
+    }
+  },
+  {
+    "id": "step.modbus.conflict",
+    "defaultMessage": "第 {first} 行与第 {second} 行冲突，均占用 {area} 区地址 {address}",
+    "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
+    "start": {
+      "line": 229,
+      "column": 17,
+      "index": 7725
+    },
+    "end": {
+      "line": 231,
+      "column": 32,
+      "index": 7882
     }
   },
   {
@@ -154,14 +169,14 @@
     "defaultMessage": "拖拽排序，或按空格键后用上下方向键移动",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 245,
+      "line": 269,
       "column": 46,
-      "index": 8542
+      "index": 9555
     },
     "end": {
-      "line": 248,
+      "line": 272,
       "column": 21,
-      "index": 8675
+      "index": 9688
     }
   },
   {
@@ -169,14 +184,14 @@
     "defaultMessage": "名称",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 264,
+      "line": 288,
       "column": 50,
-      "index": 9209
+      "index": 10222
     },
     "end": {
-      "line": 267,
+      "line": 291,
       "column": 19,
-      "index": 9316
+      "index": 10329
     }
   },
   {
@@ -184,14 +199,14 @@
     "defaultMessage": "地址",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 274,
+      "line": 298,
       "column": 50,
-      "index": 9579
+      "index": 10592
     },
     "end": {
-      "line": 277,
+      "line": 301,
       "column": 19,
-      "index": 9689
+      "index": 10702
     }
   },
   {
@@ -199,14 +214,14 @@
     "defaultMessage": "类型",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 296,
+      "line": 320,
       "column": 54,
-      "index": 10511
+      "index": 11524
     },
     "end": {
-      "line": 299,
+      "line": 323,
       "column": 23,
-      "index": 10635
+      "index": 11648
     }
   },
   {
@@ -214,14 +229,14 @@
     "defaultMessage": "值",
     "file": "D:\\project\\debug-comm\\src\\stepForms\\ModbusForm.jsx",
     "start": {
-      "line": 309,
+      "line": 333,
       "column": 50,
-      "index": 11163
+      "index": 12176
     },
     "end": {
-      "line": 312,
+      "line": 336,
       "column": 19,
-      "index": 11278
+      "index": 12291
     }
   }
 ]

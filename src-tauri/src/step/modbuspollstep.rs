@@ -3,7 +3,7 @@ use super::model::{value_to_bytes, StepMsg};
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::FORMS;
 use crate::step::model::{StepManifest, StepManifestData};
-use modbus_core::{rtu, tcp, Data, Request, RequestPdu};
+use modbus_core::{rtu, tcp, Coils, Data, Request, RequestPdu};
 use serde_json::Value;
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::{Arc, Mutex};
@@ -71,6 +71,10 @@ impl StepRuntime for ModbusPollStep {
             timer.tick().await;
             loop {
                 timer.tick().await;
+                let partial = responses.lock().unwrap().next_cycle();
+                if !partial.is_empty() {
+                    let _ = base.write_up(partial);
+                }
                 for (index, request) in requests.iter().enumerate() {
                     let Ok(frame) = Self::encode(mode, unit, &transaction, request.clone()) else {
                         continue;
@@ -91,16 +95,32 @@ impl StepRuntime for ModbusPollStep {
         Ok(())
     }
 
+    /// 上级下发批量修改，只处理可写的线圈和保持寄存器。
+    fn read_up(&self, msg: &StepMsg<Value>) {
+        let Ok(bytes) = value_to_bytes(&msg.msg) else {
+            return;
+        };
+        for (code, start, words) in self.write_batches(&bytes) {
+            if let Err(err) = self.send_batch(code, start, &words) {
+                eprintln!("Modbus 写入失败：{err}");
+            }
+        }
+    }
+
     /// 主站从读响应更新工作台。
     fn read_down(&self, msg: &StepMsg<Value>) {
         let Ok(bytes) = value_to_bytes(&msg.msg) else {
             return;
         };
-        let updates = self
-            .responses
-            .lock()
-            .unwrap()
-            .receive(&self.config, &msg.step_id, &bytes);
+        let (updates, report) = {
+            let mut state = self.responses.lock().unwrap();
+            let updates = state.receive(&self.config, &msg.step_id, &bytes);
+            let report = state.collect_changes(&self.config, &updates);
+            (updates, report)
+        };
+        if !report.is_empty() {
+            let _ = self.base.write_up(report);
+        }
         if let Some(app) = &self.base.workflow.app {
             for (index, value) in updates {
                 let _ = app.emit(
@@ -190,40 +210,71 @@ impl ReadBatch {
 }
 
 impl ModbusPollStep {
-    /// 组装写请求并向下发布，返回生成的报文供工作台显示。
-    pub fn write_register(&self, index: usize, text: &str) -> Result<Vec<u8>, String> {
-        let unit = self.config.slave_id;
-        let row = self.config.registers.get(index).ok_or("寄存器不存在")?;
-        let address = row.address.ok_or("请先配置寄存器地址")?;
-        let mut data = [0u8; 8];
-        let request = match row.function_code {
-            1 => Request::WriteSingleCoil(
-                address,
-                match text {
-                    "1" | "true" => true,
-                    "0" | "false" => false,
-                    _ => return Err("线圈值只能为 0 或 1".into()),
-                },
-            ),
-            3 => {
-                let words = self.config.words(row.data_type, text)?;
-                if address as usize + words.len() > 65536 {
-                    return Err("寄存器地址越界".into());
-                }
-                if words.len() == 1 {
-                    Request::WriteSingleRegister(address, words[0])
-                } else {
-                    // 编码器按传入切片长度计算帧长，不能包含未使用的缓冲区。
-                    let payload = Data::from_words(&words, &mut data[..words.len() * 2])
-                        .map_err(|e| format!("{e:?}"))?;
-                    Request::WriteMultipleRegisters(address, payload)
-                }
+    /// 写请求只合并连续的完整字段，不能覆盖空隙或拆开多字数值。
+    fn write_batches(&self, bytes: &[u8]) -> Vec<(u8, u16, Vec<u16>)> {
+        let mut batches: Vec<(u8, u16, Vec<u16>)> = Vec::new();
+        for ((code, address), words) in self.config.writes(bytes) {
+            let limit = match code {
+                1 => 1968,
+                3 => 123,
+                _ => continue,
+            };
+            if let Some((_, _, previous)) = batches.last_mut().filter(|(area, start, data)| {
+                *area == code
+                    && usize::from(*start) + data.len() == usize::from(address)
+                    && data.len() + words.len() <= limit
+            }) {
+                previous.extend(words);
+            } else {
+                batches.push((code, address, words));
             }
-            _ => return Err("该寄存器只读".into()),
+        }
+        batches
+    }
+
+    /// 单项和批量下发均由 modbus-core 编码。
+    fn send_batch(&self, code: u8, start: u16, words: &[u16]) -> Result<Vec<u8>, String> {
+        let mut buf = [0; 246];
+        let request = match (code, words) {
+            (1, [bit]) => Request::WriteSingleCoil(start, *bit != 0),
+            (3, [word]) => Request::WriteSingleRegister(start, *word),
+            (1, _) => {
+                let bits: Vec<_> = words.iter().map(|v| *v != 0).collect();
+                let data = Coils::from_bools(&bits, &mut buf[..bits.len().div_ceil(8)])
+                    .map_err(|e| format!("{e:?}"))?;
+                Request::WriteMultipleCoils(start, data)
+            }
+            (3, _) => {
+                let data = Data::from_words(words, &mut buf[..words.len() * 2])
+                    .map_err(|e| format!("{e:?}"))?;
+                Request::WriteMultipleRegisters(start, data)
+            }
+            _ => return Err("寄存器只读".into()),
         };
-        let frame = Self::encode(self.config.mode, unit, &self.transaction, request)?;
+        let frame = Self::encode(
+            self.config.mode,
+            self.config.slave_id,
+            &self.transaction,
+            request,
+        )?;
         self.base.write_down(&frame)?;
         Ok(frame)
+    }
+
+    /// 组装写请求并向下发布，返回生成的报文供工作台显示。
+    pub fn write_register(&self, index: usize, text: &str) -> Result<Vec<u8>, String> {
+        let row = self.config.registers.get(index).ok_or("寄存器不存在")?;
+        let address = row.address.ok_or("请先配置寄存器地址")?;
+        let words = match row.function_code {
+            1 => vec![match text {
+                "1" | "true" => 1,
+                "0" | "false" => 0,
+                _ => return Err("线圈值只能为 0 或 1".into()),
+            }],
+            3 => self.config.words(row.data_type, text)?,
+            _ => return Err("该寄存器只读".into()),
+        };
+        self.send_batch(row.function_code, address, &words)
     }
 
     /// 定时读取和手动写入共用 TCP 事务号及下发路径。
@@ -269,12 +320,16 @@ impl StepManifestProvider for ModbusPollStep {
 mod response {
     use super::ReadBatch;
     use crate::step::modbus::{decode_number, ModbusConfig, ModbusMode};
+    use crate::step::modbus::{encode_changes, RegisterValue};
     use modbus_core::{rtu, tcp, ExceptionResponse, FunctionCode, Response};
     use std::collections::HashMap;
     use tokio::sync::oneshot;
 
     #[derive(Default)]
     pub(super) struct Responses {
+        changes: crate::step::modbus::Changes,
+        pending: Vec<RegisterValue>,
+        remaining: usize,
         pub(super) batches: Vec<ReadBatch>,
         buffers: HashMap<String, Vec<u8>>,
         tcp: HashMap<u16, usize>,
@@ -286,8 +341,47 @@ mod response {
         pub(super) fn new(config: &ModbusConfig) -> Result<Self, String> {
             Ok(Self {
                 batches: ReadBatch::plan(config)?,
+                remaining: config
+                    .registers
+                    .iter()
+                    .filter(|r| r.address.is_some())
+                    .count(),
                 ..Self::default()
             })
+        }
+
+        /// 截止下一轮开始仍有缺失时，先发布本轮已成功读取的变化。
+        pub(super) fn next_cycle(&mut self) -> Vec<u8> {
+            self.tcp.clear();
+            self.latest.clear();
+            self.rtu = None;
+            self.remaining = self.batches.iter().map(|b| b.rows.len()).sum();
+            self.flush_changes()
+        }
+
+        /// 多次设备回包合成一个 JSON 数组，保留缓存容量。
+        fn flush_changes(&mut self) -> Vec<u8> {
+            let bytes = encode_changes(&self.pending);
+            self.pending.clear();
+            bytes
+        }
+
+        /// 一轮内各响应到齐后一次上报，值未变化的地址也计入已读数量。
+        pub(super) fn collect_changes(
+            &mut self,
+            config: &ModbusConfig,
+            updates: &[(usize, String)],
+        ) -> Vec<u8> {
+            self.pending.extend(
+                self.changes
+                    .collect(config, updates.iter().map(|(i, v)| (*i, v.as_str()))),
+            );
+            self.remaining = self.remaining.saturating_sub(updates.len());
+            if self.remaining == 0 {
+                self.flush_changes()
+            } else {
+                Vec::new()
+            }
         }
 
         /// TCP 每批只接受最新一轮的事务，RTU 用完成信号串行调度。
@@ -472,6 +566,269 @@ mod tests {
         let mut params = HashMap::new();
         params.insert("registers".into(), registers);
         parse_config(&base_with_params(params))
+    }
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<Vec<u8>>>);
+
+    impl StepRuntime for Capture {
+        fn create(_: BaseStep) -> Result<Self, String> {
+            Ok(Self::default())
+        }
+        fn read_down(&self, msg: &StepMsg<Value>) {
+            self.0
+                .lock()
+                .unwrap()
+                .push(value_to_bytes(&msg.msg).unwrap());
+        }
+        fn read_up(&self, msg: &StepMsg<Value>) {
+            self.read_down(msg);
+        }
+    }
+
+    fn records(items: &[(u8, u16, f64)]) -> Vec<u8> {
+        serde_json::to_vec(
+            &items
+                .iter()
+                .map(
+                    |&(area, address, value)| crate::step::modbus::RegisterValue {
+                        area,
+                        address,
+                        value,
+                    },
+                )
+                .collect::<Vec<_>>(),
+        )
+        .unwrap()
+    }
+
+    // 真实工作流路由，两端分别捕获上行通知和设备侧报文。
+    fn connected<T: StepRuntime>(
+        rows: Value,
+    ) -> (Arc<Workflow>, Arc<T>, Arc<Capture>, Arc<Capture>) {
+        let mut base = base_with_params(HashMap::from([
+            ("mode".into(), Value::from("tcp")),
+            ("registers".into(), rows),
+        ]));
+        Arc::get_mut(&mut base.workflow).unwrap().definition.edges =
+            serde_json::from_value(serde_json::json!([
+                {"source":"up","target":"modbus-test"},{"source":"modbus-test","target":"port"}
+            ]))
+            .unwrap();
+        let flow = base.workflow.clone();
+        let step = Arc::new(T::create(base).unwrap());
+        let up = Arc::new(Capture::default());
+        let port = Arc::new(Capture::default());
+        {
+            let mut steps = flow.steps.write().unwrap();
+            steps.insert("up".into(), up.clone());
+            steps.insert("port".into(), port.clone());
+            steps.insert("modbus-test".into(), step.clone());
+        }
+        step.ready();
+        (flow, step, up, port)
+    }
+
+    #[test]
+    fn javascript_monitors_and_writes_utf8_json() {
+        use crate::step::javascriptstep::JavaScriptStep;
+        let (flow, slave, _, _) = connected::<ModbusSlaveStep>(serde_json::json!([
+            {"function_code":3,"address":2,"data_type":"F64"}
+        ]));
+        let script = r#"
+            function read_down(stepMsg) {
+                const rows = JSON.parse(new TextDecoder().decode(new Uint8Array(stepMsg.msg)));
+                if (rows.some(r => r.area === 3 && r.address === 2 && r.value === 12.5)) {
+                    const edits = [{area:3, address:2, value:25.6}];
+                    write_down(new TextEncoder().encode(JSON.stringify(edits)));
+                }
+            }
+        "#;
+        let node = serde_json::from_value(serde_json::json!({
+            "id":"up","type":"JavaScriptStep",
+            "data":{"name":"JS","description":"","script":script}
+        }))
+        .unwrap();
+        let js = JavaScriptStep::new(Arc::new(node), flow.clone()).unwrap();
+        js.open().unwrap();
+        flow.steps.write().unwrap().insert("up".into(), js.clone());
+        slave.slave_values(Some((0, "12.5".into()))).unwrap();
+        for _ in 0..200 {
+            if slave.slave_values(None).unwrap()[&0] == "25.6" {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        js.close();
+        flow.shutdown();
+        assert_eq!(slave.slave_values(None).unwrap()[&0], "25.6");
+    }
+
+    #[test]
+    fn json_batch_skips_invalid_entries_and_rejects_binary() {
+        let config = parse_with_registers(serde_json::json!([
+            {"function_code":3,"address":2,"data_type":"U16"}
+        ]))
+        .unwrap();
+        let bytes = br#"[null,{"area":3,"address":2,"value":42},[3,2,5],{"value":"oops"}]"#;
+        assert_eq!(config.writes(bytes)[&(3, 2)], vec![42]);
+        assert!(config
+            .writes(&[3, 0, 2, 64, 69, 0, 0, 0, 0, 0, 0])
+            .is_empty());
+        assert!(config
+            .writes(br#"{"area":3,"address":2,"value":42}"#)
+            .is_empty());
+    }
+
+    #[test]
+    fn multiple_poll_responses_form_one_json_array() {
+        let config = parse_with_registers(serde_json::json!([
+            {"function_code":1,"address":1,"data_type":"Coil"},
+            {"function_code":3,"address":2,"data_type":"F64"}
+        ]))
+        .unwrap();
+        let mut state = Responses::new(&config).unwrap();
+        assert!(state
+            .collect_changes(&config, &[(0, "true".into())])
+            .is_empty());
+        let bytes = state.collect_changes(&config, &[(1, "12.5".into())]);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&bytes).unwrap(),
+            serde_json::json!([
+                {"area":1,"address":1,"value":1.0},{"area":3,"address":2,"value":12.5}
+            ])
+        );
+        assert!(state.next_cycle().is_empty());
+    }
+
+    #[test]
+    fn slave_reports_initial_then_actual_changes_from_all_sources() {
+        use crate::step::model::MsgType;
+        let (flow, step, up, port) = connected::<ModbusSlaveStep>(serde_json::json!([
+            {"function_code":2,"address":1,"data_type":"Coil"},
+            {"function_code":3,"address":1,"data_type":"U16"},
+            {"function_code":4,"address":1,"data_type":"F32"}
+        ]));
+        let initial = records(&[(2, 1, 0.), (3, 1, 0.), (4, 1, 0.)]);
+        assert_eq!(up.0.lock().unwrap().as_slice(), &[initial]);
+        let writes = records(&[
+            (4, 1, 12.5),
+            (2, 1, -2.),
+            (3, 1, -1.),
+            (3, 5, 8.),
+            (3, 1, f64::NAN),
+        ]);
+        for _ in 0..2 {
+            flow.publish("up", MsgType::Down, &writes).unwrap();
+        }
+        flow.publish("up", MsgType::Down, &writes[..12]).unwrap();
+        assert_eq!(
+            up.0.lock().unwrap()[1],
+            records(&[(2, 1, 1.), (4, 1, 12.5)])
+        );
+        assert_eq!(up.0.lock().unwrap().len(), 2);
+        assert!(port.0.lock().unwrap().is_empty());
+        step.slave_values(Some((1, "100".into()))).unwrap();
+        assert_eq!(up.0.lock().unwrap()[2], records(&[(3, 1, 100.)]));
+        let frame = ModbusPollStep::encode(
+            ModbusMode::Tcp,
+            1,
+            &AtomicU16::new(3),
+            Request::WriteSingleRegister(1, 200),
+        )
+        .unwrap();
+        flow.publish("port", MsgType::Up, frame).unwrap();
+        assert_eq!(up.0.lock().unwrap()[3], records(&[(3, 1, 200.)]));
+        assert_eq!(port.0.lock().unwrap().len(), 1);
+        flow.shutdown();
+    }
+
+    #[test]
+    fn poll_merges_only_contiguous_valid_writes_and_waits_for_readback() {
+        use crate::step::model::MsgType;
+        let (flow, step, up, port) = connected::<ModbusPollStep>(serde_json::json!([
+            {"function_code":1,"address":0,"data_type":"Coil"},
+            {"function_code":1,"address":1,"data_type":"Coil"},
+            {"function_code":3,"address":2,"data_type":"U16"},
+            {"function_code":3,"address":3,"data_type":"F32"},
+            {"function_code":3,"address":5,"data_type":"U16"},
+            {"function_code":3,"address":6,"data_type":"U16"},
+            {"function_code":4,"address":2,"data_type":"U16"}
+        ]));
+        flow.publish(
+            "up",
+            MsgType::Down,
+            records(&[
+                (3, 6, 9.),
+                (3, 5, 1.5),
+                (3, 3, 12.5),
+                (4, 2, 7.),
+                (3, 2, 100.),
+                (1, 1, 0.),
+                (1, 0, -1.),
+            ]),
+        )
+        .unwrap();
+        let frames = port.0.lock().unwrap().clone();
+        assert_eq!(frames.len(), 3);
+        assert_eq!(&frames[0][7..], &[15, 0, 0, 0, 2, 1, 1]);
+        assert_eq!(
+            &frames[1][7..],
+            &[16, 0, 2, 0, 3, 6, 0, 100, 0x41, 0x48, 0, 0]
+        );
+        assert_eq!(&frames[2][7..], &[6, 0, 6, 0, 9]);
+        assert!(up.0.lock().unwrap().is_empty());
+        let mut state = Responses::new(&step.config).unwrap();
+        assert!(state
+            .collect_changes(&step.config, &[(2, "100".into())])
+            .is_empty());
+        assert_eq!(state.next_cycle(), records(&[(3, 2, 100.)]));
+        assert!(state
+            .collect_changes(&step.config, &[(2, "100".into()), (6, "42".into())])
+            .is_empty());
+        assert_eq!(state.next_cycle(), records(&[(4, 2, 42.)]));
+        flow.shutdown();
+    }
+
+    #[test]
+    fn poll_reports_only_observed_values_after_writes() {
+        use crate::step::model::MsgType;
+        let (flow, step, up, _) = connected::<ModbusPollStep>(serde_json::json!([
+            {"function_code":3,"address":2,"data_type":"U16"}
+        ]));
+        *step.responses.lock().unwrap() = Responses::new(&step.config).unwrap();
+        let scan = |id: u8, value: u8| {
+            step.responses
+                .lock()
+                .unwrap()
+                .track(ModbusMode::Tcp, &[0, id], 0);
+            flow.publish("port", MsgType::Up, [0, id, 0, 0, 0, 5, 1, 3, 2, 0, value])
+                .unwrap();
+        };
+        scan(10, 100);
+        flow.publish("up", MsgType::Down, records(&[(3, 2, 200.)]))
+            .unwrap();
+        flow.publish("port", MsgType::Up, [0, 1, 0, 0, 0, 6, 1, 6, 0, 2, 0, 200])
+            .unwrap();
+        scan(11, 100);
+        assert_eq!(up.0.lock().unwrap().as_slice(), &[records(&[(3, 2, 100.)])]);
+        scan(12, 200);
+        scan(13, 200);
+        assert_eq!(
+            up.0.lock().unwrap().as_slice(),
+            &[records(&[(3, 2, 100.)]), records(&[(3, 2, 200.)])]
+        );
+        flow.shutdown();
+    }
+
+    #[test]
+    fn same_area_overlaps_are_rejected() {
+        let err = parse_with_registers(serde_json::json!([
+            {"function_code":3,"address":2,"data_type":"F32"},
+            {"function_code":3,"address":3,"data_type":"U16"}
+        ]))
+        .unwrap_err();
+        assert!(err.contains("地址冲突"));
     }
 
     #[test]
