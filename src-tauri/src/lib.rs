@@ -133,6 +133,13 @@ pub fn run() {
             get_serial_ports,
             get_step_manifests
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                for id in Workflow::list_ids() {
+                    Workflow::remove(&id);
+                }
+            }
+        });
 }

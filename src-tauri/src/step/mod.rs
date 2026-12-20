@@ -10,3 +10,6 @@ pub mod serialportstep;
 pub mod tcpclientstep;
 pub mod tcpserverstep;
 pub mod workflow;
+
+#[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+mod serialsdk;

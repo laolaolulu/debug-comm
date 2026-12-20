@@ -1,3 +1,5 @@
+#[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+use super::serialsdk::{VirtualSerialPortStep, SerialMonitorStep};
 use crate::step::basestep::{StepManifestProvider, StepRuntime};
 use crate::step::disinputstep::DisInputStep;
 use crate::step::disoutputstep::DisOutputStep;
@@ -52,6 +54,10 @@ impl Workflow {
             TcpClientStep::manifest(),
             TcpServerStep::manifest(),
             SerialPortStep::manifest(),
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            VirtualSerialPortStep::manifest(),
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            SerialMonitorStep::manifest(),
             ModbusPollStep::manifest(),
             ModbusSlaveStep::manifest(),
             JavaScriptStep::manifest(),
@@ -150,11 +156,12 @@ impl Workflow {
 
     /// 清空当前步骤实例，让后台任务和连接随步骤释放。
     pub fn shutdown(&self) {
-        if let Ok(mut current_steps) = self.steps.write() {
-            for step in current_steps.values() {
-                step.close();
-            }
-            current_steps.clear();
+        // Readers may be publishing while close waits for cancellation.
+        let Ok(mut steps) = self.steps.write() else { return };
+        let detached = std::mem::take(&mut *steps);
+        drop(steps);
+        for step in detached.values() {
+            step.close();
         }
     }
 
@@ -163,7 +170,14 @@ impl Workflow {
     where
         T: Serialize,
     {
+        self.publish_with_monitor(step_id, action, msg, None)
+    }
+
+    pub(super) fn publish_with_monitor<T: Serialize>(
+        &self, step_id: &str, action: MsgType, msg: T, monitor: Option<Value>,
+    ) -> Result<usize, String> {
         let step_msg = StepMsg {
+            monitor,
             step_id: step_id.to_owned(),
             action,
             to_step: None,
@@ -236,6 +250,10 @@ impl Workflow {
                 let step: Arc<dyn StepRuntime> = DisOutputStep::new(node, workflow)?;
                 Ok(step)
             }
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            "VirtualSerialPortStep" => Ok(VirtualSerialPortStep::new(node, workflow)?),
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            "SerialMonitorStep" => Ok(SerialMonitorStep::new(node, workflow)?),
             "SerialPortStep" => {
                 let step: Arc<dyn StepRuntime> = SerialPortStep::new(node, workflow)?;
                 Ok(step)
@@ -322,6 +340,7 @@ impl Workflow {
         &self, source: &str, bytes: &[u8], buffers: &mut HashMap<String, Vec<u8>>,
     ) -> Result<Vec<Vec<u8>>, String> {
         let mut msg = StepMsg {
+            monitor: None,
             step_id: source.to_owned(),
             action: MsgType::Up,
             to_step: None,

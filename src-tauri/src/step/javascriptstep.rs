@@ -226,6 +226,7 @@ fn emit_step_message(step_base: &BaseStep, step_by: &str, msg: &Value) {
         return;
     };
     let payload = WorkflowStepMessagePayload {
+        monitor: None,
         taskId: &step_base.workflow.definition.id,
         stepId: &step_base.node.id,
         stepBy: step_by,

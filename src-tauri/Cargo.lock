@@ -907,6 +907,7 @@ version = "0.1.2"
 dependencies = [
  "boa_engine",
  "boa_runtime",
+ "laolaolulu-serialport",
  "modbus-core",
  "serde",
  "serde_json",
@@ -2374,6 +2375,15 @@ dependencies = [
  "bitflags 2.11.1",
  "serde",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "laolaolulu-serialport"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee029c23ce06e1150805611689236221f604164fd9530f1685bf5cebe238ba3a"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -9,6 +9,7 @@ export type MsgData = {
   taskId: string;
   stepId: string;
   stepBy: string;
+  monitor?: { port: string; direction: "TX" | "RX"; pid: number; flags: number; status: number };
   msg: Uint8Array;
   time: number;
 };

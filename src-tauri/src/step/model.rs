@@ -15,6 +15,8 @@ pub enum MsgType {
 /// 步骤消息体。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StepMsg<T> {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub monitor: Option<Value>,
     /// 消息来自哪个步骤。
     pub step_id: String,
     /// 消息类型。
@@ -182,6 +184,8 @@ pub struct WorkflowEdge {
 #[derive(Clone, Debug, Serialize)]
 #[allow(non_snake_case)]
 pub struct WorkflowStepMessagePayload<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub monitor: Option<&'a Value>,
     pub taskId: &'a str,
     pub stepId: &'a str,
     pub stepBy: &'a str,

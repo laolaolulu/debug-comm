@@ -19,6 +19,14 @@ export const nodeType = defineMessages({
     id: 'node.type.DisOutputStep',
     defaultMessage: '接收数据窗口',
   },
+  VirtualSerialPortStep: {
+    id: 'node.type.VirtualSerialPortStep',
+    defaultMessage: '虚拟串口',
+  },
+  SerialMonitorStep: {
+    id: 'node.type.SerialMonitorStep',
+    defaultMessage: '串口监控',
+  },
   SerialPortStep: {
     id: 'node.type.SerialPortStep',
     defaultMessage: '串口通信',

@@ -66,6 +66,7 @@ impl StepRuntime for ModbusSlaveStep {
         if let Some(port) = source {
             for frame in frames {
                 port.read_up(&StepMsg {
+                    monitor: None,
                     step_id: self.base.node.id.clone(),
                     action: super::model::MsgType::Down,
                     to_step: Some(msg.step_id.clone()),

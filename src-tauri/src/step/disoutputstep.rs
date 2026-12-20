@@ -22,6 +22,7 @@ impl StepRuntime for DisOutputStep {
             return;
         };
         let payload = WorkflowStepMessagePayload {
+        monitor: step_msg.monitor.as_ref(),
             taskId: &self.base.workflow.definition.id,
             stepId: &self.base.node.id,
             stepBy: &step_msg.step_id,

@@ -85,7 +85,13 @@ const LogRow = memo(function LogRow({ item, mode, isSend, name }: {
             {dayjs(item.time).format("YYYY-MM-DD HH:mm:ss.SSS")}
           </Typography.Text>
           <Typography.Text type="secondary" style={{ fontSize: 11 }}>
-            {name} · {msg.length} B
+            {name} {item.monitor && (
+              <span>{item.monitor.port} {item.monitor.direction} · PID {item.monitor.pid}
+                {!!(item.monitor.flags & 1) && " · TRUNCATED"}
+                {!!(item.monitor.flags & 2) && " · OVERFLOW"}
+                {!!item.monitor.status && " · status " + item.monitor.status}
+              </span>
+            )} · {msg.length} B
           </Typography.Text>
         </Flex>
         <div style={{ marginTop: 4 }}>
@@ -205,7 +211,7 @@ const OutputPanel = ({
         ) : (
           items.map(item => (
             <LogRow key={messageKey(item)} item={item} mode={mode}
-              isSend={sendStepIdSet.has(item.stepBy)} name={nodeNameById.get(item.stepBy)} />
+              isSend={item.monitor ? item.monitor.direction === "TX" : sendStepIdSet.has(item.stepBy)} name={nodeNameById.get(item.stepBy)} />
           ))
         )}
       </div>

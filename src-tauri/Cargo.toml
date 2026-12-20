@@ -37,3 +37,6 @@ tauri-plugin-updater = { version = "2.10.1", default-features = false, features 
 boa_engine = { version = "0.21.1", default-features = false }
 boa_runtime = { version = "0.21.1", default-features = false }
 modbus-core = "0.2.0"
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+laolaolulu-serialport = "0.1.1"
