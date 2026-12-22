@@ -36,7 +36,9 @@ serialport = "4"
 tauri-plugin-updater = { version = "2.10.1", default-features = false, features = ["native-tls", "zip"] }
 boa_engine = { version = "0.21.1", default-features = false }
 boa_runtime = { version = "0.21.1", default-features = false }
+rumqttc = { version = "0.25.1", default-features = false }
+rumqttd = { version = "0.20", default-features = false }
 modbus-core = "0.2.0"
 
 [target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
-laolaolulu-serialport = { path = "../../serialporthelper/sdk-rust" }
+laolaolulu-serialport = { git = "https://github.com/laolaolulu/serialporthelper.git", rev = "9b8b77bab42c36e09761ea674286df7c7814d304" }

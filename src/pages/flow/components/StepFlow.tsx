@@ -24,7 +24,7 @@ import { useIntl } from "react-intl";
 import { useWorkflowStore } from "../../../models/workflow";
 
 // 不需要下挂节点的步骤类型（串口/网口通信步骤）
-const noSourceTypes = new Set(["SerialPortStep", "VirtualSerialPortStep", "SerialMonitorStep", "TcpClientStep", "TcpServerStep"]);
+const noSourceTypes = new Set(["SerialPortStep", "VirtualSerialPortStep", "SerialMonitorStep", "TcpClientStep", "TcpServerStep", "MqttClientStep", "MqttServerStep"]);
 
 const StepNode = ({ type, data }: NodeProps<WorkflowNode>) => {
   const intl = useIntl();

@@ -39,6 +39,8 @@ export const nodeType = defineMessages({
     id: 'node.type.ModbusSlaveStep',
     defaultMessage: 'Modbus 从站',
   },
+  MqttClientStep: { id: 'node.type.MqttClientStep', defaultMessage: 'MQTT 客户端' },
+  MqttServerStep: { id: 'node.type.MqttServerStep', defaultMessage: 'MQTT 服务端' },
   TcpClientStep: {
     id: 'node.type.TcpClientStep',
     defaultMessage: 'TCP 客户端',

@@ -60,6 +60,8 @@ impl Workflow {
             VirtualSerialPortStep::manifest(),
             #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
             SerialMonitorStep::manifest(),
+            super::mqtt::manifest(false),
+            super::mqtt::manifest(true),
             ModbusPollStep::manifest(),
             ModbusSlaveStep::manifest(),
             JavaScriptStep::manifest(),
@@ -79,7 +81,9 @@ impl Workflow {
     pub fn run(self: &Arc<Self>) -> Result<WorkflowStartResult, String> {
         self.shutdown();
 
-        let sorted_nodes = self.sort_node_indices();
+        let mut sorted_nodes = self.sort_node_indices();
+        // Local brokers must listen before clients connect.
+        sorted_nodes.sort_by_key(|&i| self.definition.nodes[i].r#type != "MqttServerStep");
         let mut steps = HashMap::<String, Arc<dyn StepRuntime>>::new();
         let mut errors = Vec::<WorkflowStartError>::new();
 
@@ -286,6 +290,7 @@ impl Workflow {
                 let step: Arc<dyn StepRuntime> = TcpServerStep::new(node, workflow)?;
                 Ok(step)
             }
+            "MqttClientStep" | "MqttServerStep" => Ok(super::mqtt::MqttStep::new(node, workflow)?),
             "ModbusPollStep" => Ok(ModbusPollStep::new(node, workflow)?),
             "ModbusSlaveStep" => Ok(ModbusSlaveStep::new(node, workflow)?),
             "JavaScriptStep" => {

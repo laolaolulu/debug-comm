@@ -2,6 +2,7 @@ pub mod basestep;
 pub mod disinputstep;
 pub mod disoutputstep;
 pub mod javascriptstep;
+mod mqtt;
 mod modbus;
 pub mod modbuspollstep;
 pub mod modbusslavestep;
