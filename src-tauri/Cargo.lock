@@ -2380,6 +2380,7 @@ dependencies = [
 [[package]]
 name = "laolaolulu-serialport"
 version = "0.1.0"
+source = "git+https://github.com/laolaolulu/serialporthelper.git?rev=9b8b77bab42c36e09761ea674286df7c7814d304#9b8b77bab42c36e09761ea674286df7c7814d304"
 dependencies = [
  "windows-sys 0.61.2",
 ]
