@@ -21,6 +21,7 @@ declare global {
   };
 
   type WorkflowStartResult = {
+    serialDriverRestartRequired: boolean;
     started: boolean;
     errors: WorkflowStartError[];
   };

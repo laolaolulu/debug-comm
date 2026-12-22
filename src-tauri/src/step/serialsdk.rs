@@ -19,17 +19,22 @@ static VIRTUAL: Mutex<Option<Hub>> = Mutex::new(None);
 static MONITOR: Mutex<Option<Hub>> = Mutex::new(None);
 static SESSION: Mutex<Weak<Session>> = Mutex::new(Weak::new());
 
-fn session() -> Result<Arc<Session>, String> {
+pub(super) fn session() -> Result<Arc<Session>, String> {
     let mut slot = SESSION.lock().unwrap();
     if let Some(s) = slot.upgrade() {
         return Ok(s);
     }
-    let s = Session::initialize(Options {
-        auto_install: false,
-        ..Default::default()
-    })
-    .map_err(|e| format!("串口 SDK 初始化失败 ({:?})：{e}", e.kind()))?;
-    let s = Arc::new(s);
+    use laolaolulu_serialport::ErrorKind;
+    let session = Session::initialize(Options::default()).map_err(|e| match e.kind() {
+        ErrorKind::TestSigningRequired =>
+            "当前驱动为测试签名版本，Windows 未开启测试签名。本次未安装驱动，仅重启无法完成安装。请使用正式签名驱动，或在测试环境按驱动安装说明操作。".to_owned(),
+        ErrorKind::RebootRequired =>
+            "驱动安装需要重启 Windows。请保存工作，重启后重新启动工作流。".to_owned(),
+        ErrorKind::ElevationCancelled => "已取消管理员授权，驱动未安装。".to_owned(),
+        ErrorKind::InstallFailed => format!("串口驱动安装失败：{e}"),
+        _ => format!("串口 SDK 初始化失败 ({:?})：{e}", e.kind()),
+    })?;
+    let s = Arc::new(session);
     *slot = Arc::downgrade(&s);
     Ok(s)
 }

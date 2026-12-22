@@ -1,4 +1,7 @@
 {
+  "work.driver.restartTitle": "Serial driver installed. Restart Windows to finish.",
+  "work.driver.restartBody": "Existing ports may not be monitored until you restart. Save your work, restart Windows manually, then start the workflow again. This dialog will not restart your computer.",
+  "work.driver.dismiss": "Got it",
   "theme.dark": "Switch to dark theme",
   "theme.light": "Switch to light theme",
   "flow.header.importSuccess": "File [{name}] imported successfully",

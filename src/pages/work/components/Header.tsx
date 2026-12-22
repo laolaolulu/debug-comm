@@ -81,6 +81,13 @@ export default () => {
                 const result = await invoke<WorkflowStartResult>('start_workflow', {
                   definition: select,
                 });
+                if (result.serialDriverRestartRequired) {
+                  await modal.warning({
+                    title: <FormattedMessage id="work.driver.restartTitle" defaultMessage="串口驱动已安装，需要重启 Windows" />,
+                    content: <FormattedMessage id="work.driver.restartBody" defaultMessage="重启前，已有串口可能无法被监控。请保存工作，手动重启 Windows 后再启动工作流。此提示不会自动重启电脑。" />,
+                    okText: <FormattedMessage id="work.driver.dismiss" defaultMessage="知道了" />,
+                  });
+                }
                 if (result.errors.length === 0) {
                   if (result.started) {
                     addRunning(select.id);

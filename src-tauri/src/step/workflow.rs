@@ -42,6 +42,8 @@ pub struct WorkflowStartError {
 #[derive(Debug, Serialize)]
 pub struct WorkflowStartResult {
     pub started: bool,
+    #[serde(rename = "serialDriverRestartRequired")]
+    pub serial_driver_restart_required: bool,
     pub errors: Vec<WorkflowStartError>,
 }
 
@@ -108,13 +110,27 @@ impl Workflow {
             }
         }
         if !errors.is_empty() {
-            return Ok(WorkflowStartResult { started: false, errors });
+            return Ok(WorkflowStartResult { started: false, errors, serial_driver_restart_required: false });
         }
 
+        // Share one installation attempt and its outcome across all serial SDK nodes.
+        #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+        let sdk = std::cell::OnceCell::new();
         for node_index in sorted_nodes {
             let node = Arc::new(self.definition.nodes[node_index].clone());
             match self.instantiate_step(Arc::clone(&node)) {
                 Ok(step) => {
+                    #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+                    if matches!(node.r#type.as_str(), "VirtualSerialPortStep" | "SerialMonitorStep") {
+                        if let Err(message) = sdk.get_or_init(super::serialsdk::session) {
+                            errors.push(WorkflowStartError {
+                                step_id: node.id.clone(),
+                                step_name: node.data.name.clone(),
+                                message: message.clone(),
+                            });
+                            continue;
+                        }
+                    }
                     if let Err(message) = step.open() {
                         step.close();
                         errors.push(WorkflowStartError {
@@ -151,7 +167,11 @@ impl Workflow {
             }
         }
 
-        Ok(WorkflowStartResult { started, errors })
+        #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+        let serial_driver_restart_required = matches!(sdk.get(), Some(Ok(s)) if s.restart_required());
+        #[cfg(not(all(target_os = "windows", target_arch = "x86_64")))]
+        let serial_driver_restart_required = false;
+        Ok(WorkflowStartResult { started, errors, serial_driver_restart_required })
     }
 
     /// 清空当前步骤实例，让后台任务和连接随步骤释放。
