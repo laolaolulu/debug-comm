@@ -127,19 +127,3 @@ jobs:
               draft: false,
               prerelease: false,
             });
-
-  publish-cnb:
-    name: 发布中文更新源
-    needs: publish-release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    concurrency: cnb-update-feed
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: 同步签名更新包并验证 CNB 匿名下载
-        env:
-          CNB_TOKEN: ${{ secrets.CNB_DEBUG_COMM_TOKEN }}
-        run: python3 .github/publish-cnb.py

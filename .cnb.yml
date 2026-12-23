@@ -20,26 +20,43 @@
             . "$HOME/.cargo/env"
             test "$(uname -m)" = x86_64
             pnpm tauri build --config src-tauri/tauri.ci.conf.json --bundles deb
-        - name: 保存独立构建产物
+            mkdir -p .cnb-release
+            cp src-tauri/target/release/bundle/deb/*.deb .cnb-release/debug-comm_amd64.deb
+            (cd .cnb-release && sha256sum debug-comm_amd64.deb > SHA256SUMS)
+        - name: 创建 CNB Release 并上传 Linux 安装包和校验文件
           script: |
-            set -eu
-            source_commit=$(git rev-parse HEAD)
-            branch=cnb-builds
-            remote=https://cnb.cool/laolaolulu/debug-comm.git
-            output=$(mktemp -d)
-            git init -q -b $branch "$output"
-            if git ls-remote --heads "$remote" $branch | grep -Fq "refs/heads/$branch"; then
-              git -C "$output" fetch --depth=1 "$remote" $branch
-              git -C "$output" checkout -q -B $branch FETCH_HEAD
-            fi
-            mkdir -p "$output/$CNB_BRANCH"
-            cp src-tauri/target/release/bundle/deb/*.deb "$output/$CNB_BRANCH/debug-comm_amd64.deb"
-            cd "$output/$CNB_BRANCH"
-            sha256sum debug-comm_amd64.deb > SHA256SUMS
-            echo "$source_commit" > commit.txt
-            git add -- debug-comm_amd64.deb SHA256SUMS commit.txt
-            if ! git diff --cached --quiet; then
-              git -c user.name=CNB -c user.email=ci@example.invalid commit -m "Build $source_commit"
-              auth=$(printf '%s:%s' "$CNB_TOKEN_USER_NAME" "$CNB_TOKEN" | base64 -w0)
-              git -c "http.extraheader=Authorization: Basic $auth" push "$remote" HEAD:refs/heads/$branch
-            fi
+            node --input-type=module <<'NODE'
+            import { readFile } from 'node:fs/promises'
+
+            const { CNB_BRANCH: tag, CNB_TOKEN: token } = process.env
+            if (!tag || !token) throw new Error('缺少 CNB_BRANCH 或 CNB_TOKEN')
+            const base = 'https://api.cnb.cool/laolaolulu/debug-comm/-/releases'
+            async function api(url, method = 'GET', data) {
+              const target = new URL(url, base)
+              if (target.origin !== new URL(base).origin) throw new Error('无效的 CNB API 地址')
+              const response = await fetch(target, {
+                method,
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+              })
+              if (method === 'GET' && response.status === 404) return null
+              if (!response.ok) throw new Error(`CNB ${method} ${response.status}: ${await response.text()}`)
+              return response
+            }
+
+            const existing = await api(`${base}/tags/${encodeURIComponent(tag)}`)
+            const release = await (existing ?? await api(base, 'POST', {
+              tag_name: tag, name: tag, draft: false, prerelease: tag.includes('-')
+            })).json()
+            for (const name of ['debug-comm_amd64.deb', 'SHA256SUMS']) {
+              const body = await readFile(`.cnb-release/${name}`)
+              const upload = await api(`${base}/${release.id}/asset-upload-url`, 'POST', {
+                asset_name: name, size: body.length, overwrite: true
+              })
+              const { upload_url, verify_url } = await upload.json()
+              const result = await fetch(upload_url, { method: 'PUT', body })
+              if (!result.ok) throw new Error(`${name} 上传失败 HTTP ${result.status}`)
+              await api(verify_url, 'POST')
+              console.log(`${tag} 已上传 ${name}`)
+            }
+            NODE

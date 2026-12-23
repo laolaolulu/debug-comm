@@ -4,31 +4,6 @@ use step::model::{StepManifest, WorkflowDefinition};
 use step::workflow::{Workflow, WorkflowStartResult};
 use tauri::AppHandle;
 
-/// 中文更新源使用固定地址，下载和签名校验仍交给官方更新插件。
-#[tauri::command]
-async fn check_cnb_update(webview: tauri::Webview) -> Result<Option<serde_json::Value>, String> {
-    use tauri::Manager;
-    use tauri_plugin_updater::UpdaterExt;
-
-    let endpoint = "https://cnb.cool/laolaolulu/debug-comm/-/git/raw/cnb-updates/latest.json";
-    let updater = webview
-        .updater_builder()
-        .endpoints(vec![endpoint.parse().map_err(|_| "更新地址无效")?])
-        .and_then(|builder| builder.timeout(std::time::Duration::from_secs(30)).build())
-        .map_err(|err| err.to_string())?;
-    let Some(update) = updater.check().await.map_err(|err| err.to_string())? else {
-        return Ok(None);
-    };
-    let mut metadata = serde_json::json!({
-        "currentVersion": update.current_version,
-        "version": update.version,
-        "body": update.body,
-        "rawJson": update.raw_json,
-    });
-    metadata["rid"] = webview.resources_table().add(update).into();
-    Ok(Some(metadata))
-}
-
 /// 启动工作流。
 #[tauri::command]
 fn start_workflow(
@@ -124,7 +99,6 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            check_cnb_update,
             start_workflow,
             write_modbus_register,
             modbus_slave_values,
