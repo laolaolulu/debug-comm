@@ -2,7 +2,6 @@ name: 发布
 
 on:
   push:
-    branches: [master]
     tags:
       - "v*"
 
@@ -11,7 +10,7 @@ permissions:
 
 jobs:
   create-release:
-    if: github.ref_type == 'tag'
+    if: github.event.deleted == false
     name: 创建 GitHub Release
     runs-on: ubuntu-latest
     outputs:
@@ -53,7 +52,6 @@ jobs:
 
   build:
     name: 构建 ${{ matrix.name }}
-    if: ${{ !cancelled() && (needs.create-release.result == 'success' || (github.ref_type == 'branch' && needs.create-release.result == 'skipped')) }}
     needs: create-release
     runs-on: ${{ matrix.os }}
     strategy:
@@ -86,7 +84,6 @@ jobs:
         uses: ./.github/actions/setup-tauri-env
 
       - name: 校验更新签名密钥
-        if: github.ref_type == 'tag'
         shell: pwsh
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -95,24 +92,7 @@ jobs:
             throw "缺少 GitHub secret：TAURI_SIGNING_PRIVATE_KEY。这是 Tauri 更新器签名密钥，不是代码签名证书。"
           }
 
-      - name: 构建主分支安装包
-        if: github.ref_type == 'branch'
-        run: pnpm tauri build --config src-tauri/tauri.ci.conf.json ${{ matrix.args }}
-
-      - name: 保存主分支安装包
-        if: github.ref_type == 'branch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-comm-${{ matrix.os }}
-          retention-days: 7
-          if-no-files-found: error
-          path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/dmg/*.dmg
-            src-tauri/target/release/bundle/deb/*.deb
-
       - name: 构建并上传 Tauri 安装包
-        if: github.ref_type == 'tag'
         uses: tauri-apps/tauri-action@v0.6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -126,7 +106,6 @@ jobs:
           args: ${{ matrix.args }}
 
   publish-release:
-    if: github.ref_type == 'tag'
     name: 发布 GitHub Release
     needs:
       - create-release

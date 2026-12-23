@@ -1,25 +1,27 @@
 name: 同步到 CNB
 on:
   push:
-    branches: ['**']
-    tags: ['**']
-  workflow_dispatch:
+    tags: ["v*"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: cnb-debug-comm
+  group: cnb-debug-comm-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.event.deleted == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: 获取 GitHub 当前全部分支和标签
-        run: git clone --bare "https://github.com/$GITHUB_REPOSITORY.git" mirror.git
-      - name: 推送分支和标签到 CNB
+      - name: 获取当前版本标签
+        run: |
+          git init --bare mirror.git
+          git -C mirror.git fetch --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_REF:$GITHUB_REF"
+          test "$(git -C mirror.git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+      - name: 推送当前标签到 CNB
         env:
           CNB_TOKEN: ${{ secrets.CNB_DEBUG_COMM_TOKEN }}
         run: |
@@ -30,4 +32,4 @@ jobs:
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0=http.https://cnb.cool/.extraheader
           export GIT_CONFIG_VALUE_0="Authorization: Basic $auth"
-          git -C mirror.git push https://cnb.cool/laolaolulu/debug-comm.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git -C mirror.git push https://cnb.cool/laolaolulu/debug-comm.git "$GITHUB_REF:$GITHUB_REF"

@@ -1,5 +1,5 @@
-master:
-  push: &linux
+"v*":
+  tag_push:
     - docker:
         image: node:22-bookworm
       stages:
@@ -8,7 +8,7 @@ master:
             set -eu
             version=$(node -p "require('./src-tauri/tauri.conf.json').version")
             test "$version" = "$(node -p "require('./package.json').version")"
-            if [ "$CNB_BRANCH" != master ] && [ "$CNB_BRANCH" != "v$version" ]; then
+            if [ "$CNB_BRANCH" != "v$version" ]; then
               echo "标签 $CNB_BRANCH 与应用版本 $version 不一致"
               exit 1
             fi
@@ -32,7 +32,6 @@ master:
             set -eu
             source_commit=$(git rev-parse HEAD)
             branch=cnb-builds
-            if [ "$CNB_BRANCH" = master ]; then branch=cnb-builds-master; fi
             remote=https://cnb.cool/laolaolulu/debug-comm.git
             output=$(mktemp -d)
             git init -q -b $branch "$output"
@@ -51,6 +50,3 @@ master:
               auth=$(printf '%s:%s' "$CNB_TOKEN_USER_NAME" "$CNB_TOKEN" | base64 -w0)
               git -c "http.extraheader=Authorization: Basic $auth" push "$remote" HEAD:refs/heads/$branch
             fi
-
-"v*":
-  tag_push: *linux
