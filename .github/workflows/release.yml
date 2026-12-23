@@ -83,6 +83,9 @@ jobs:
       - name: 设置构建环境
         uses: ./.github/actions/setup-tauri-env
 
+      - name: 根据标签设置版本
+        run: node scripts/set-release-version.mjs
+
       - name: 校验更新签名密钥
         shell: pwsh
         env:

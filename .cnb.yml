@@ -3,15 +3,8 @@
     - docker:
         image: node:22-bookworm
       stages:
-        - name: 校验版本
-          script: |
-            set -eu
-            version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-            test "$version" = "$(node -p "require('./package.json').version")"
-            if [ "$CNB_BRANCH" != "v$version" ]; then
-              echo "标签 $CNB_BRANCH 与应用版本 $version 不一致"
-              exit 1
-            fi
+        - name: 根据标签设置版本
+          script: node scripts/set-release-version.mjs "$CNB_BRANCH"
         - name: 安装 Tauri 构建依赖
           script: |
             set -eu
