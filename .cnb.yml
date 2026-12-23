@@ -1,0 +1,56 @@
+master:
+  push: &linux
+    - docker:
+        image: node:22-bookworm
+      stages:
+        - name: 校验版本
+          script: |
+            set -eu
+            version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+            test "$version" = "$(node -p "require('./package.json').version")"
+            if [ "$CNB_BRANCH" != master ] && [ "$CNB_BRANCH" != "v$version" ]; then
+              echo "标签 $CNB_BRANCH 与应用版本 $version 不一致"
+              exit 1
+            fi
+        - name: 安装 Tauri 构建依赖
+          script: |
+            set -eu
+            apt-get update
+            apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libudev-dev
+            curl -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal
+            npm install -g pnpm@10.33.2
+            pnpm install --frozen-lockfile
+        - name: 构建 Linux x64 安装包
+          script: |
+            set -eu
+            . "$HOME/.cargo/env"
+            test "$(uname -m)" = x86_64
+            pnpm tauri build --config src-tauri/tauri.ci.conf.json --bundles deb
+        - name: 保存独立构建产物
+          script: |
+            set -eu
+            source_commit=$(git rev-parse HEAD)
+            branch=cnb-builds
+            if [ "$CNB_BRANCH" = master ]; then branch=cnb-builds-master; fi
+            remote=https://cnb.cool/laolaolulu/debug-comm.git
+            output=$(mktemp -d)
+            git init -q -b $branch "$output"
+            if git ls-remote --heads "$remote" $branch | grep -Fq "refs/heads/$branch"; then
+              git -C "$output" fetch --depth=1 "$remote" $branch
+              git -C "$output" checkout -q -B $branch FETCH_HEAD
+            fi
+            mkdir -p "$output/$CNB_BRANCH"
+            cp src-tauri/target/release/bundle/deb/*.deb "$output/$CNB_BRANCH/debug-comm_amd64.deb"
+            cd "$output/$CNB_BRANCH"
+            sha256sum debug-comm_amd64.deb > SHA256SUMS
+            echo "$source_commit" > commit.txt
+            git add -- debug-comm_amd64.deb SHA256SUMS commit.txt
+            if ! git diff --cached --quiet; then
+              git -c user.name=CNB -c user.email=ci@example.invalid commit -m "Build $source_commit"
+              auth=$(printf '%s:%s' "$CNB_TOKEN_USER_NAME" "$CNB_TOKEN" | base64 -w0)
+              git -c "http.extraheader=Authorization: Basic $auth" push "$remote" HEAD:refs/heads/$branch
+            fi
+
+"v*":
+  tag_push: *linux
