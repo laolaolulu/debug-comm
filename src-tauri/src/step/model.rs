@@ -123,14 +123,22 @@ pub fn find_bytes(buffer: &[u8], needle: &[u8]) -> Option<usize> {
         .position(|window| window == needle)
 }
 
+/// 在 buffer 中按结束符拆出所有完整帧，剩余半帧留在 buffer 中。
+pub fn extract_frames(buffer: &mut Vec<u8>, flag: &[u8]) -> Vec<Vec<u8>> {
+    let mut frames = Vec::new();
+    while let Some(index) = find_bytes(buffer, flag) {
+        let packet_end = index + flag.len();
+        frames.push(buffer.drain(..packet_end).collect());
+    }
+    frames
+}
+
 /// 步骤清单项。
 #[derive(Serialize)]
 pub struct StepManifest {
     /// 步骤类型。
     #[serde(rename = "type")]
     pub r#type: String,
-    /// 与前端预编译组件共用的 JSX 源文。
-    pub form: &'static str,
     /// 默认节点 data。
     pub data: StepManifestData,
 }

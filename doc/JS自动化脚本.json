@@ -14,17 +14,6 @@
 	"nodes": [
 		{
 			"data": {
-				"columns": [
-					{
-						"dataIndex": "script",
-						"fieldProps": {
-							"autoSize": true
-						},
-						"initialValue": "function read_up(stepMsg) {\n  write_down(stepMsg.msg);\n}\n\nfunction read_down(stepMsg) {\n  write_up(stepMsg.msg);\n}\n",
-						"title": "JS 自动化脚本",
-						"valueType": "textarea"
-					}
-				],
 				"description": "使用 JavaScript 处理上下行消息",
 				"name": "JS 自动化脚本",
 				"script": "// 消息传递都是 Uint8Array 类型\nconst msg=(new TextEncoder()).encode(\"Hello\");\n\n// 每秒调用一次\nlet intervalId = setInterval(() => {\n  write_down(msg);\n}, 1000);"
@@ -43,28 +32,11 @@
 		},
 		{
 			"data": {
-				"columns": [
-					{
-						"dataIndex": "end_flag",
-						"initialValue": "",
-						"title": "结束符(HEX)",
-						"valueType": "text"
-					},
-					{
-						"dataIndex": "host",
-						"initialValue": "127.0.0.1",
-						"title": "服务IP地址",
-						"valueType": "text"
-					},
-					{
-						"dataIndex": "port",
-						"initialValue": 502,
-						"title": "服务端口",
-						"valueType": "digit"
-					}
-				],
 				"description": "主动连接远端 TCP 服务，读取上级消息并写入连接，读到返回数据后向上级发布",
-				"name": "TCP 客户端"
+				"end_flag": "",
+				"host": "127.0.0.1",
+				"name": "TCP 客户端",
+				"port": 502
 			},
 			"dragging": false,
 			"id": "1780664507320",

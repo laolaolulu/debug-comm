@@ -122,7 +122,6 @@ fn get_step_manifests() -> Vec<StepManifest> {
 /// 启动 Tauri 应用并注册后端命令。
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())

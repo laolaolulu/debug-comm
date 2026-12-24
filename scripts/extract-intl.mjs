@@ -12,55 +12,6 @@ const enUSPath = path.join(localesDir, "en-US.json");
 
 const sourceExts = new Set([".ts", ".tsx", ".js", ".jsx"]);
 
-const enUSDefaults = {
-  "工作台": "Workbench",
-  "设计器": "Designer",
-  "工作流节点": "Workflow Nodes",
-  "{count} 个类型": "{count} types",
-  "暂无节点": "No nodes",
-  "导出": "Export",
-  "选择导出文件夹": "Select Export Folder",
-  "已导出：{name}": "Exported: {name}",
-  "导出失败": "Export failed",
-  "重置": "Reset",
-  "删除模板": "Delete Template",
-  "已删除：{name}": "Deleted: {name}",
-  "删除警告": "Delete Warning",
-  "是否删除标签模板【{name}】": "Delete template [{name}]?",
-  "从空白页": "From Blank Page",
-  "从当前模板": "From Current Template",
-  "从文件导入": "Import From File",
-  "新建": "New",
-  "保存": "Save",
-  "文件【{name}】非json格式,已忽略": "File [{name}] is not JSON and was ignored",
-  "任务信息": "Task Info",
-  "选中 {count} 个": "{count} selected",
-  "任务编号": "Task ID",
-  "任务名称": "Task Name",
-  "任务描述": "Task Description",
-  "节点名称": "Node Name",
-  "节点描述": "Node Description",
-  "删除": "Delete",
-  "发送数据窗口": "Send Data",
-  "接收数据窗口": "Receive Data",
-  "串口通信": "Serial Port",
-  "TCP 客户端": "TCP Client",
-  "TCP 服务端": "TCP Server",
-  "任务已启动：{workflowId}": "Workflow started: {workflowId}",
-  "启动": "Start",
-  "设置": "Settings",
-  "请输入发送内容": "Enter content to send",
-  "HEX 长度必须是偶数": "HEX length must be even",
-  "非法 HEX 字节：{part}": "Invalid HEX byte: {part}",
-  "已发送": "Sent",
-  "发送": "Send",
-  "暂无输入节点": "No input nodes",
-  "清空": "Clear",
-  "等待接收 HEX 数据": "Waiting for HEX data",
-  "等待接收数据": "Waiting for data",
-  "暂无接收节点": "No receive nodes",
-};
-
 async function listSourceFiles(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
   const files = [];
@@ -166,8 +117,7 @@ async function main() {
   const previousEnUS = await readJson(enUSPath);
   const enUSMessages = sortObject(
     Object.keys(zhCNMessages).reduce((result, key) => {
-      result[key] =
-        previousEnUS[key] || enUSDefaults[zhCNMessages[key]] || "";
+      result[key] = previousEnUS[key] || "";
       return result;
     }, {}),
   );

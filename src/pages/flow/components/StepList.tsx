@@ -70,7 +70,7 @@ export default () => {
           type: step.type,
           data: structuredClone(step.data),
           selected: true,
-          id: String(Date.now()),
+          id: crypto.randomUUID(),
           position,
         };
 

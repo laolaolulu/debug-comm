@@ -39,7 +39,6 @@ impl StepManifestProvider for DisOutputStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "DisOutputStep".into(),
-            form: include_str!("../../../src/stepForms/DisOutputStep.jsx"),
             data: StepManifestData {
                 name: "接收数据窗口".into(),
                 description: "读取下级消息并推送给前端显示".into(),

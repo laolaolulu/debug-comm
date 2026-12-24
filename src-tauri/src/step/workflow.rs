@@ -400,10 +400,3 @@ impl Workflow {
             .collect()
     }
 }
-
-impl Drop for Workflow {
-    /// 工作流释放时从全局注册表注销自己。
-    fn drop(&mut self) {
-        Self::remove(&self.definition.id);
-    }
-}

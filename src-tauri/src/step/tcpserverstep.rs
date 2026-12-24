@@ -1,7 +1,7 @@
 use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
-    find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
+    extract_frames, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -60,10 +60,7 @@ impl TcpServerStep {
         };
         if let Some(flag) = end_flag {
             packet_buffer.extend_from_slice(received);
-            while let Some(index) = find_bytes(packet_buffer, flag) {
-                let packet_end = index + flag.len();
-                let payload = packet_buffer[..packet_end].to_vec();
-                packet_buffer.drain(..packet_end);
+            for payload in extract_frames(packet_buffer, flag) {
                 publish(&payload)?;
             }
         } else {
@@ -246,7 +243,6 @@ impl StepManifestProvider for TcpServerStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "TcpServerStep".into(),
-            form: include_str!("../../../src/stepForms/TcpServerStep.jsx"),
             data: StepManifestData {
                 name: "TCP 服务端".into(),
                 description:

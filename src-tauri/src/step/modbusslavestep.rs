@@ -134,7 +134,6 @@ impl StepManifestProvider for ModbusSlaveStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "ModbusSlaveStep".into(),
-            form: include_str!("../../../src/stepForms/ModbusSlaveStep.jsx"),
             data: StepManifestData {
                 name: "Modbus 从站".into(),
                 description: "响应主站读写请求，维护本站寄存器数据。".into(),

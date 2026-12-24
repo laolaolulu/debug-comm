@@ -1,7 +1,7 @@
 use crate::step::model::FORMS;
 use crate::step::basestep::{BaseStep, StepManifestProvider, StepRuntime};
 use crate::step::model::{
-    find_bytes, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
+    extract_frames, parse_hex_end_flag, value_to_bytes, StepManifest, StepManifestData, StepMsg,
 };
 use serde_json::Value;
 use std::io::{ErrorKind, Read, Write};
@@ -146,10 +146,7 @@ impl StepRuntime for SerialPortStep {
 
                         if let Some(flag) = &end_flag {
                             packet_buffer.extend_from_slice(received);
-                            while let Some(index) = find_bytes(&packet_buffer, flag) {
-                                let packet_end = index + flag.len();
-                                let payload = packet_buffer[..packet_end].to_vec();
-                                packet_buffer.drain(..packet_end);
+                            for payload in extract_frames(&mut packet_buffer, flag) {
                                 if base.write_up(payload).is_err() {
                                     return;
                                 }
@@ -213,7 +210,6 @@ impl StepManifestProvider for SerialPortStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "SerialPortStep".into(),
-            form: include_str!("../../../src/stepForms/SerialPortStep.jsx"),
             data: StepManifestData {
                 name: "串口通信".into(),
                 description: "读取上级消息并写入串口，串口收到数据后再向上级发布消息".into(),

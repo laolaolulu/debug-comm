@@ -11,22 +11,13 @@ use std::{
 use tauri::async_runtime::{self, JoinHandle};
 
 pub fn manifest(server: bool) -> StepManifest {
-    let (kind, name, form) = if server {
-        (
-            "MqttServerStep",
-            "MQTT 服务端",
-            include_str!("../../../src/stepForms/MqttServerStep.jsx"),
-        )
+    let (kind, name) = if server {
+        ("MqttServerStep", "MQTT 服务端")
     } else {
-        (
-            "MqttClientStep",
-            "MQTT 客户端",
-            include_str!("../../../src/stepForms/MqttClientStep.jsx"),
-        )
+        ("MqttClientStep", "MQTT 客户端")
     };
     StepManifest {
         r#type: kind.into(),
-        form,
         data: StepManifestData {
             name: name.into(),
             description: if server {

@@ -82,7 +82,6 @@ impl StepManifestProvider for DisInputStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "DisInputStep".into(),
-            form: include_str!("../../../src/stepForms/DisInputStep.jsx"),
             data: StepManifestData {
                 name: "发送数据窗口".into(),
                 description: "接收前端发送事件，按 step id 向下发布消息".into(),

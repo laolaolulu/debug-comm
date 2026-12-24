@@ -24,7 +24,6 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-tauri-plugin-opener = "2"
 tauri-plugin-store = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
@@ -41,4 +40,4 @@ rumqttd = { version = "0.20", default-features = false }
 modbus-core = "0.2.0"
 
 [target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
-laolaolulu-serialport = { git = "https://github.com/laolaolulu/serialporthelper.git", rev = "9b8b77bab42c36e09761ea674286df7c7814d304" }
+laolaolulu-serialport = "0.1.12"

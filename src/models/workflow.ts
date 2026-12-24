@@ -5,16 +5,34 @@ import { getStoreValue, setStoreValue } from "../appStore";
 const WORKFLOWS_STORAGE_KEY = "workflows";
 const SELECT_WORKFLOW_STORAGE_KEY = "workflow";
 
+const createWorkflowId = () => crypto.randomUUID();
+
 const createBlankWorkflow = (): Workflow => ({
-  id: String(Date.now()),
+  id: createWorkflowId(),
   name: "New Blank",
   nodes: [],
   edges: [],
 });
 
 // 工作流数据只保存普通 JSON 字段，深拷贝后可避免编辑态和已保存模板共用同一份引用。
-const cloneWorkflow = (workflow: Workflow): Workflow =>
-  JSON.parse(JSON.stringify(workflow)) as Workflow;
+const cloneWorkflow = (workflow: Workflow): Workflow => structuredClone(workflow);
+
+const isDeepEqual = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
+    return false;
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, i) => isDeepEqual(item, b[i]));
+  }
+  const aObj = a as Record<string, unknown>;
+  const bObj = b as Record<string, unknown>;
+  const aKeys = Object.keys(aObj);
+  const bKeys = Object.keys(bObj);
+  if (aKeys.length !== bKeys.length) return false;
+  return aKeys.every((key) => Object.prototype.hasOwnProperty.call(bObj, key) && isDeepEqual(aObj[key], bObj[key]));
+};
 
 /**修改变更状态 */
 export const useWorkflowIsChange = () =>
@@ -22,12 +40,11 @@ export const useWorkflowIsChange = () =>
     const saved = state.workflows.find(
       (workflow) => workflow.id === state.select.id,
     );
-    return !saved || JSON.stringify(saved) !== JSON.stringify(state.select);
+    return !saved || !isDeepEqual(saved, state.select);
   });
 
 export interface StepManifest {
   type: string;
-  form: string;
   data: WorkflowNodeData;
 }
 
@@ -39,6 +56,8 @@ interface WorkflowState {
   select: Workflow;
   /**切换选中的任务 */
   setSelect: (select: Workflow) => void;
+  /**局部更新选中任务内某个节点的数据 */
+  updateNodeData: (nodeId: string, values: Record<string, unknown>) => void;
   /**所有任务 */
   workflows: Workflow[];
 
@@ -67,18 +86,33 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     }
   },
 
+  updateNodeData: (nodeId, values) => {
+    set((state) => ({
+      select: {
+        ...state.select,
+        nodes: state.select.nodes.map((item) =>
+          item.id === nodeId
+            ? { ...item, data: { ...item.data, ...structuredClone(values) } }
+            : item,
+        ),
+      },
+    }));
+  },
+
   workflows: [],
 
   createWorkflow: (templateId) => {
     let workflow = createBlankWorkflow();
     const { workflows } = get();
     if (templateId) {
-      const formwf = workflows.find((w) => w.id === templateId)!;
-      workflow = {
-        ...formwf,
-        id: String(Date.now()),
-        name: `${formwf.name} (Copy)`,
-      };
+      const formwf = workflows.find((w) => w.id === templateId);
+      if (formwf) {
+        workflow = {
+          ...cloneWorkflow(formwf),
+          id: createWorkflowId(),
+          name: `${formwf.name} (Copy)`,
+        };
+      }
     }
     const next = [...workflows, workflow];
     set({
@@ -93,7 +127,7 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     // 导入时只分配新任务 ID，节点参数原样保留。
     const imported = cloneWorkflow({
       ...workflow,
-      id: String(Date.now()),
+      id: createWorkflowId(),
     });
     const { workflows } = get();
     const next = [...workflows, imported];

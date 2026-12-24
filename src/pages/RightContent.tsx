@@ -7,7 +7,7 @@ import {
   SunOutlined,
 } from "@ant-design/icons";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { check, Update } from "@tauri-apps/plugin-updater";
 import { App, Button, Dropdown, MenuProps, Space, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +17,6 @@ import { useIntl } from "react-intl";
 
 const actionStyle = { height: 45, border: 0, borderRadius: 0, paddingInline: 14 };
 
-const isTauriRuntime = () => "__TAURI_INTERNALS__" in window;
 
 export default () => {
   const { locale, ready, setLocale } = useLocaleStore();
@@ -32,7 +31,7 @@ export default () => {
 
   const checkForUpdates = useCallback(
     async (manual = false) => {
-      if (!ready || !isTauriRuntime() || checkingUpdate) {
+      if (!ready || !isTauri() || checkingUpdate) {
         return;
       }
 
@@ -178,7 +177,7 @@ export default () => {
         ),
         onClick: () => setLocale(item.lang),
       })),
-    [locale],
+    [locale, setLocale],
   );
 
   return (

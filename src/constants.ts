@@ -3,7 +3,18 @@ import enUS from "antd/locale/en_US";
 import zhCNMessages from "./locales/zh-CN.json";
 import enUSMessages from "./locales/en-US.json";
 
-export const langConfigMap: Record<string, any> = {
+import type { Locale } from "antd/es/locale";
+
+export interface LangConfig {
+  lang: string;
+  label: string;
+  icon: string;
+  title: string;
+  antd: Locale;
+  locale: Record<string, string>;
+}
+
+export const langConfigMap: Record<string, LangConfig> = {
   "zh-CN": {
     lang: "zh-CN",
     label: "简体中文",

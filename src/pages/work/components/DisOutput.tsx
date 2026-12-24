@@ -24,9 +24,6 @@ const bytesToHex = (bytes: Uint8Array) =>
     byte.toString(16).padStart(2, "0").toUpperCase(),
   ).join(" ");
 
-const toBytes = (value: Uint8Array | number[]) =>
-  value instanceof Uint8Array ? value : new Uint8Array(value);
-
 const getRelatedSendStepIds = (workflow: Workflow, outputStepId: string) => {
   const lowerStepIds = new Set(
     workflow.edges
@@ -59,7 +56,7 @@ const LogRow = memo(function LogRow({ item, mode, isSend, name }: {
   isSend: boolean;
   name?: string;
 }) {
-  const msg = toBytes(item.msg);
+  const msg = item.msg;
   return (
     <div
       style={{

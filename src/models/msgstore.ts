@@ -38,6 +38,10 @@ class MsgDatabase extends Dexie {
     this.version(1).stores({
       msgdata: "++,by_task_step_time,[taskId+stepId+time]",
     });
+    // 移除未使用的无效索引字段 by_task_step_time。
+    this.version(2).stores({
+      msgdata: "++,[taskId+stepId+time]",
+    });
   }
 }
 

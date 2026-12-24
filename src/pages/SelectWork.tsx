@@ -35,7 +35,8 @@ export default () => {
             ),
           });
         } else {
-          setSelect(workflows.find((f) => f.id === id)!);
+          const target = workflows.find((f) => f.id === id);
+          if (target) setSelect(target);
         }
       }}
     />

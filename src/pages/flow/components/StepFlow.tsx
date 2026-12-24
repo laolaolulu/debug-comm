@@ -81,21 +81,14 @@ export default () => {
   );
 
   const onConnect = useCallback(
-    (params: Connection) =>
-      //连线要结束箭头
+    (params: Connection) => {
+      const current = useWorkflowStore.getState().select;
       setSelect({
-        ...select,
-        edges: addEdge(
-          {
-            ...params,
-            markerEnd: {
-              type: MarkerType.ArrowClosed,
-            },
-          },
-          select.edges,
-        ),
-      }),
-    [select, setSelect],
+        ...current,
+        edges: addEdge(params, current.edges),
+      });
+    },
+    [setSelect],
   );
 
   const nodeTypes = useMemo(

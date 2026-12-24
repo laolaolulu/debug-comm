@@ -28,3 +28,6 @@ dist-ssr
 
 # Tauri generated Android project
 src-tauri/gen/
+
+# Generated i18n intermediate extraction files
+src/locales/messages/

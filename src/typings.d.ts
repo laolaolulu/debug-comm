@@ -2,7 +2,7 @@ import type { Edge, Node } from "@xyflow/react";
 
 declare global {
   type Workflow = {
-    // 工作流唯一标识，当前用创建时间戳生成。
+    // 工作流唯一标识。
     id: string;
     // 工作流名称，会展示在顶部任务选择器里。
     name: string;

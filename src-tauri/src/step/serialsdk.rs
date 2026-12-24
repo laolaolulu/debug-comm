@@ -273,7 +273,7 @@ impl Subscription {
         if !routes.iter().any(|r| r.port == port) {
             let result = if hub.channel.is_some() {
                 self.writer.lock().unwrap().take();
-                hub.session.virtual_ports().remove_port(port)
+                hub.session.virtual_ports().remove_port(Some(port))
             } else {
                 hub.session.monitor().remove_port(&format!("COM{port}"))
             };
@@ -342,7 +342,6 @@ macro_rules! manifest {
             fn manifest() -> StepManifest {
                 StepManifest {
                     r#type: stringify!($ty).into(),
-                    form: include_str!(concat!("../../../src/stepForms/", stringify!($ty), ".jsx")),
                     data: StepManifestData {
                         name: $name.into(),
                         description: $description.into(),

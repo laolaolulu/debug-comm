@@ -128,7 +128,6 @@ impl StepManifestProvider for JavaScriptStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "JavaScriptStep".into(),
-            form: include_str!("../../../src/stepForms/JavaScriptStep.jsx"),
             data: StepManifestData {
                 name: "JS 自动化脚本".into(),
                 description: "使用 JavaScript 处理上下行消息".into(),

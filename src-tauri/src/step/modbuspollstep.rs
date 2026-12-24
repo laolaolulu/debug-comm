@@ -307,7 +307,6 @@ impl StepManifestProvider for ModbusPollStep {
     fn manifest() -> StepManifest {
         StepManifest {
             r#type: "ModbusPollStep".into(),
-            form: include_str!("../../../src/stepForms/ModbusPollStep.jsx"),
             data: StepManifestData {
                 name: "Modbus 主站".into(),
                 description: "按扫描周期读取从站数据，向从站发送写入指令。".into(),

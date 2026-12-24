@@ -14,7 +14,7 @@ const forms = import.meta.glob<ComponentType<ProFormProps>>('../../../stepForms/
 
 // 每个已选节点使用独立表单，字段名直接对应 node.data。
 export default function StepPar() {
-  const { select, setSelect, formRevision } = useWorkflowStore();
+  const { select, setSelect, updateNodeData, formRevision } = useWorkflowStore();
   const { deleteElements } = useReactFlow();
   const selected = select.nodes.filter(node => node.selected);
 
@@ -41,7 +41,7 @@ export default function StepPar() {
           </summary>
           <ProForm autoFocusFirstInput={false} submitter={false}
             initialValues={{ name: select.name, description: select.description }}
-            onValuesChange={patch => setSelect({ ...select, ...patch })}>
+            onValuesChange={patch => setSelect({ ...useWorkflowStore.getState().select, ...patch })}>
             <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.taskName" defaultMessage="任务名称" />} />
             <ProFormTextArea fieldProps={{ autoSize: { minRows: 2, maxRows: 4 } }} name="description" label={<FormattedMessage id="flow.stepPar.taskDescription" defaultMessage="任务描述" />} />
           </ProForm>
@@ -65,12 +65,7 @@ export default function StepPar() {
                   onClick={() => deleteElements({ nodes: [{ id: node.id }] })} />
               </Flex>
               <NodeForm autoFocusFirstInput={false} submitter={false} initialValues={node.data}
-                onValuesChange={(_, values) => setSelect({
-                  ...select,
-                  nodes: select.nodes.map(item => item.id === node.id
-                    ? { ...item, data: { ...item.data, ...values } }
-                    : item),
-                })}>
+                onValuesChange={(_, values) => updateNodeData(node.id, values)}>
                 <ProFormText name="name" label={<FormattedMessage id="flow.stepPar.nodeName" defaultMessage="节点名称" />} />
                 <ProFormTextArea fieldProps={{ autoSize: { minRows: 2, maxRows: 4 } }} name="description" label={<FormattedMessage id="flow.stepPar.nodeDescription" defaultMessage="节点描述" />} />
               </NodeForm>
