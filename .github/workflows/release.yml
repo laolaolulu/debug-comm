@@ -127,3 +127,9 @@ jobs:
               draft: false,
               prerelease: false,
             });
+
+  sync-cnb:
+    needs: publish-release
+    uses: ./.github/workflows/sync-cnb.yml
+    secrets:
+      CNB_DEBUG_COMM_TOKEN: ${{ secrets.CNB_DEBUG_COMM_TOKEN }}

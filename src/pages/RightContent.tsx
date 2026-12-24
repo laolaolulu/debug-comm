@@ -7,7 +7,8 @@ import {
   SunOutlined,
 } from "@ant-design/icons";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
+import { invoke } from "@tauri-apps/api/core";
+import { check, Update } from "@tauri-apps/plugin-updater";
 import { App, Button, Dropdown, MenuProps, Space, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocaleStore } from "../models/locale";
@@ -46,7 +47,10 @@ export default () => {
       }
 
       try {
-        const update = await check({ timeout: 30000 });
+        const update = locale === "zh-CN"
+          ? await invoke<ConstructorParameters<typeof Update>[0] | null>("check_cnb_update")
+              .then(metadata => metadata && new Update(metadata))
+          : await check({ timeout: 30000 });
         if (useLocaleStore.getState().locale !== locale) {
           message.destroy(messageKey);
           await update?.close();

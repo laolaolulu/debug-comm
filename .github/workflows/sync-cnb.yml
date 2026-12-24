@@ -1,7 +1,9 @@
 name: 同步到 CNB
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
+    secrets:
+      CNB_DEBUG_COMM_TOKEN:
+        required: true
 
 permissions:
   contents: read
