@@ -36,7 +36,11 @@
               if (target.origin !== new URL(base).origin) throw new Error('无效的 CNB API 地址')
               const response = await fetch(target, {
                 method,
-                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: 'application/json',
+                  'Content-Type': 'application/json'
+                },
                 body: JSON.stringify(data)
               })
               if (method === 'GET' && response.status === 404) return null
